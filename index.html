@@ -37,6 +37,17 @@ input:focus{border-color:var(--ac);outline:0}
 .lin>*{flex:1}
 .r1{grid-template-columns:60px 1fr}
 .tt{margin-top:18px}
+.h2l{display:flex;justify-content:space-between;align-items:baseline;margin:32px 0 12px}
+.h2l h2{margin:0}
+.h2l .lk{margin:0}
+.mes{display:flex;align-items:center;justify-content:space-between;margin:16px 0 0}
+.mes b{font:700 22px 'Barlow Condensed',sans-serif}
+.mes button{padding:8px 12px;font-size:18px}
+.mes button:disabled{opacity:.3}
+.anos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.anos button{border-radius:99px;padding:10px 20px;font:700 20px 'Barlow Condensed',sans-serif}
+.anos .sel{background:var(--ac);border-color:var(--ac);color:#fff}
+.li2{display:flex;justify-content:space-between;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--ln)}
 .hi{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .hi:first-child{border:0;padding-top:0}
 .hi>i{font-size:20px;color:var(--mu)}
@@ -174,7 +185,7 @@ home()}
 
 async function home(){parar();const[ni,r,f]=P[pf.nivel];F=r[pf.pos%r.length]
 const[{data:pe},{data:tr},{data:ps}]=await Promise.all([sb.from('perfis').select('id,nome'),sb.from('treinos').select('user_id,data').order('data',{ascending:false}),sb.from('pesos').select('*').order('data',{ascending:false})])
-pe.sort((a,b)=>(b.id==me.id)-(a.id==me.id));PS=ps;const h=hoje(),s0=seg(h),ul=ps[0],dd=ul?Math.round((Date.parse(h)-Date.parse(ul.data))/864e5):99,vz=dd>=30
+pe.sort((a,b)=>(b.id==me.id)-(a.id==me.id));PS=ps;TR=tr;PE=pe;const h=hoje(),s0=seg(h),ul=ps[0],dd=ul?Math.round((Date.parse(h)-Date.parse(ul.data))/864e5):99,vz=dd>=30
 const of=pe.map((p,k)=>{const d=new Set(tr.filter(t=>t.user_id==p.id).map(t=>t.data))
 const n=[...d].filter(x=>x.startsWith(h.slice(0,7))).length
 return`<div class="ex in" style="animation-delay:${180+k*60}ms"><header>${esc(p.nome)}<span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'} no mês</span></header><div class="dots">${'STQQSSD'.split('').map((l,i)=>`<span class="dot ${d.has(dia(s0,i))?'on':''} ${dia(s0,i)==h?'hj':''}">${l}</span>`).join('')}</div></div>`}).join('')
@@ -183,7 +194,7 @@ app.innerHTML=`<div class="top"><div><small>Olá,</small><h1>${esc(pf.nome)}</h1
 ${pf.nivel<3?`<div class="bar in" style="grid-template-columns:repeat(${LIM[pf.nivel]},1fr)">${[...Array(LIM[pf.nivel]).keys()].map(i=>`<i class="${i<pf.feitos?'ok':''}"></i>`).join('')}</div><button class="pul" onclick="nivel()">Pular para ${P[pf.nivel+1][0]}</button>`:''}
 <section class="ex prox in" style="animation-delay:60ms"><div class="cab"><span class="let">${F}</span><div><span class="mu">Próximo treino</span><h1>${f[F][0]}</h1></div></div><button class="pri" onclick="treino()"><i class="ph ph-barbell"></i>Começar treino ${F}</button><div class="lks"><button class="lk" onclick="fichas()">Ver todos os treinos</button><button class="lk" onclick="feito()">Já fiz esse treino</button></div></section>
 <button class="ex pso in ${vz?'vz':''}" style="animation-delay:90ms" onclick="pesos()"><i class="ph ph-scales"></i><div>${vz?'Hora de se pesar':'Seu peso'}<small>${ul?(vz?`Última pesagem há ${dd} dias`:`Próxima pesagem em ${30-dd} dias`):'Registre seu primeiro peso'}</small></div>${ul?`<b>${kg(ul.peso)} kg</b>`:'<i class="ph ph-caret-right"></i>'}</button>
-<h2 class="in" style="animation-delay:120ms">Ofensiva</h2>${of}${nav(0)}`}
+<div class="h2l in" style="animation-delay:120ms"><h2>Ofensiva</h2><button class="lk" onclick="ofens()">Ver ofensivas</button></div>${of}${nav(0)}`}
 
 function fichas(L){const[ni,r,f]=P[pf.nivel];L=L||F
 const ex=plano.filter(e=>e.nivel==pf.nivel&&e.ficha==L).sort((a,b)=>a.ordem-b.ordem)
@@ -211,10 +222,16 @@ ${nav(2)}`}
 async function sati(b){const atividade=v('an'),data=v('ad')||hoje();if(!atividade)return alert('Escreva qual atividade você fez.')
 b.disabled=true;await sb.from('treinos').insert({data,ficha:'X',atividade});ativ()}
 
-let HT=[]
-async function hist(){parar();const[{data:t},{data:c}]=await Promise.all([sb.from('treinos').select('*').eq('user_id',me.id).order('data',{ascending:false}).order('id',{ascending:false}),sb.from('corridas').select('*')])
-HT=t;const C=Object.fromEntries(c.filter(x=>x.treino_id).map(x=>[x.treino_id,x])),h=hoje()
-app.innerHTML=`<h1>Histórico</h1><div class="ex" style="margin-top:16px">${t.map(x=>{const r=C[x.id],nm=x.ficha=='R'?(r?`Corrida ${kg(r.km)} km, ${tmp(r.seg)}`:'Corrida'):x.ficha=='X'?esc(x.atividade):P[x.nivel]?.[2][x.ficha]?.[0]||'Treino '+x.ficha
+let HT=[],HM,TR=[],PE=[]
+const MS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+function hmes(d){const[y,m]=HM.split('-').map(Number),x=new Date(Date.UTC(y,m-1+d,1));HM=x.toISOString().slice(0,7);hist()}
+function ofens(Y){const h=hoje(),ya=+h.slice(0,4),d0=TR.map(t=>t.data).sort()[0]||h,y0=+d0.slice(0,4);Y=Y||ya
+app.innerHTML=`<div class="top"><button class="sai" onclick="home()"><i class="ph ph-arrow-left"></i>Voltar</button></div><h1 class="tt">Ofensivas</h1>
+<div class="anos">${[...Array(ya-y0+1).keys()].map(i=>y0+i).map(y=>`<button class="${y==Y?'sel':''}" onclick="ofens(${y})">${y}</button>`).join('')}</div>
+${[...Array(Y==ya?+h.slice(5,7):12).keys()].filter(m=>Y>y0||m>=+d0.slice(5,7)-1).reverse().map(m=>{const p=Y+'-'+String(m+1).padStart(2,'0');return`<div class="ex"><header>${MS[m]}</header>${PE.map(u=>{const n=new Set(TR.filter(t=>t.user_id==u.id&&t.data.startsWith(p)).map(t=>t.data)).size;return`<div class="li2"><span>${esc(u.nome)}</span><span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'}</span></div>`}).join('')}</div>`}).join('')}`}
+async function hist(){parar();let[{data:t},{data:c}]=await Promise.all([sb.from('treinos').select('*').eq('user_id',me.id).order('data',{ascending:false}).order('id',{ascending:false}),sb.from('corridas').select('*')])
+HM=HM||hoje().slice(0,7);t=t.filter(x=>x.data.startsWith(HM));HT=t;const C=Object.fromEntries(c.filter(x=>x.treino_id).map(x=>[x.treino_id,x])),h=hoje()
+app.innerHTML=`<h1>Histórico</h1><div class="mes"><button onclick="hmes(-1)" aria-label="Mês anterior"><i class="ph ph-caret-left"></i></button><b>${MS[+HM.slice(5)-1]} ${HM.slice(0,4)}</b><button onclick="hmes(1)" aria-label="Próximo mês" ${HM>=h.slice(0,7)?'disabled':''}><i class="ph ph-caret-right"></i></button></div><div class="ex">${t.map(x=>{const r=C[x.id],nm=x.ficha=='R'?(r?`Corrida ${kg(r.km)} km, ${tmp(r.seg)}`:'Corrida'):x.ficha=='X'?esc(x.atividade):P[x.nivel]?.[2][x.ficha]?.[0]||'Treino '+x.ficha
 return`<div class="hi"><i class="ph ph-${x.ficha=='R'?'sneaker-move':x.ficha=='X'?'soccer-ball':'barbell'}"></i><span>${nm}</span><input type="date" value="${x.data}" max="${h}" onchange="mdata(${x.id},this.value)"><button class="x" onclick="apagar(${x.id})" aria-label="Apagar"><i class="ph ph-trash"></i></button></div>`}).join('')||'<p class="mu">Nada lançado ainda.</p>'}</div>${nav(3)}`}
 
 async function mdata(id,data){if(!data)return;await sb.from('treinos').update({data}).eq('id',id);await sb.from('corridas').update({data}).eq('treino_id',id);hist()}
@@ -293,7 +310,7 @@ async function concluir(b){b.disabled=true
 if((await sb.from('ultimo').upsert(S.filter(x=>x.s.some(s=>s.r||s.p)).map(x=>({user_id:me.id,nome:x.e.nome,series:x.s})))).error||(await sb.from('treinos').insert({data:hoje(),nivel:pf.nivel,ficha:F})).error){b.disabled=false;return alert(NET)}
 fora();avanca()}
 
-Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,pular,descanso,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar})
+Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,pular,descanso,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens})
 const{data:{session}}=await sb.auth.getSession();session?carregar(session.user):login()
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
 </script>
