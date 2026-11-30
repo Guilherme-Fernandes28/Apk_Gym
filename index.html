@@ -166,8 +166,8 @@ let me,pf,plano,S,F,PS,k=0
 const kg=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})
 
 function login(){app.innerHTML=`<h1>Apk Gym</h1><p class="mu">Entre na sua conta ou crie uma nova.</p>
-<div style="display:grid;gap:10px;margin-top:24px"><input id="nm" placeholder="Seu nome (só para criar conta)"><input id="em" type="email" placeholder="Email" autocapitalize="none"><input id="se" type="password" placeholder="Senha (mínimo 6 letras)">
-<button class="pri" onclick="entrar(0,this)">Entrar</button><button onclick="entrar(1,this)">Criar conta</button></div>`}
+<form style="display:grid;gap:10px;margin-top:24px" onsubmit="event.preventDefault();entrar(0,this.querySelector('.pri'))"><input id="nm" autocomplete="name" placeholder="Seu nome (só para criar conta)"><input id="em" name="email" type="email" autocomplete="username" placeholder="Email" autocapitalize="none"><input id="se" name="password" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 letras)">
+<button class="pri">Entrar</button><button type="button" onclick="entrar(1,this)">Criar conta</button></form>`}
 
 async function entrar(novo,b){const email=v('em'),password=v('se')
 if(!email||!password||novo&&!v('nm'))return alert(novo?'Preencha nome, email e senha para criar a conta.':'Preencha o email e a senha.')
