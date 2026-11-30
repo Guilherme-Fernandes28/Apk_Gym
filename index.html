@@ -47,6 +47,11 @@ input:focus{border-color:var(--ac);outline:0}
 .anos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .anos button{border-radius:99px;padding:10px 20px;font:700 20px 'Barlow Condensed',sans-serif}
 .anos .sel{background:var(--ac);border-color:var(--ac);color:#fff}
+.mss{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scrollbar-width:none}
+.mss button{flex:none;border-radius:99px;padding:8px 16px}
+.mss .sel{background:var(--tx);border-color:var(--tx);color:var(--bg);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 0;justify-items:center;margin-top:14px}
+.cal b{font-size:13px;color:var(--mu);font-weight:500}
 .li2{display:flex;justify-content:space-between;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--ln)}
 .hi{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .hi:first-child{border:0;padding-top:0}
@@ -225,10 +230,15 @@ b.disabled=true;await sb.from('treinos').insert({data,ficha:'X',atividade});ativ
 let HT=[],HM,TR=[],PE=[]
 const MS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 function hmes(d){const[y,m]=HM.split('-').map(Number),x=new Date(Date.UTC(y,m-1+d,1));HM=x.toISOString().slice(0,7);hist()}
-function ofens(Y){const h=hoje(),ya=+h.slice(0,4),d0=TR.map(t=>t.data).sort()[0]||h,y0=+d0.slice(0,4);Y=Y||ya
+function ofens(Y,M){const h=hoje(),ya=+h.slice(0,4),d0=TR.map(t=>t.data).sort()[0]||h,y0=+d0.slice(0,4);Y=Y||ya
+const ms=[...Array(Y==ya?+h.slice(5,7):12).keys()].filter(m=>Y>y0||m>=+d0.slice(5,7)-1);M=M??ms.at(-1)
+const p=Y+'-'+String(M+1).padStart(2,'0'),nd=new Date(Date.UTC(Y,M+1,0)).getUTCDate(),bl=(new Date(Date.UTC(Y,M,1)).getUTCDay()+6)%7
 app.innerHTML=`<div class="top"><button class="sai" onclick="home()"><i class="ph ph-arrow-left"></i>Voltar</button></div><h1 class="tt">Ofensivas</h1>
 <div class="anos">${[...Array(ya-y0+1).keys()].map(i=>y0+i).map(y=>`<button class="${y==Y?'sel':''}" onclick="ofens(${y})">${y}</button>`).join('')}</div>
-${[...Array(Y==ya?+h.slice(5,7):12).keys()].filter(m=>Y>y0||m>=+d0.slice(5,7)-1).reverse().map(m=>{const p=Y+'-'+String(m+1).padStart(2,'0');return`<div class="ex"><header>${MS[m]}</header>${PE.map(u=>{const n=new Set(TR.filter(t=>t.user_id==u.id&&t.data.startsWith(p)).map(t=>t.data)).size;return`<div class="li2"><span>${esc(u.nome)}</span><span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'}</span></div>`}).join('')}</div>`}).join('')}`}
+<div class="mss">${ms.map(m=>`<button class="${m==M?'sel':''}" onclick="ofens(${Y},${m})">${MS[m].slice(0,3)}</button>`).join('')}</div>
+${PE.map(u=>{const d=new Set(TR.filter(t=>t.user_id==u.id&&t.data.startsWith(p)).map(t=>t.data)),n=d.size
+return`<div class="ex"><header>${esc(u.nome)}<span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'}</span></header><div class="cal">${'STQQSSD'.split('').map(l=>`<b>${l}</b>`).join('')}${'<span></span>'.repeat(bl)}${[...Array(nd).keys()].map(i=>{const dt=p+'-'+String(i+1).padStart(2,'0');return`<span class="dot ${d.has(dt)?'on':''} ${dt==h?'hj':''}">${i+1}</span>`}).join('')}</div></div>`}).join('')}`
+app.querySelector('.mss .sel')?.scrollIntoView({inline:'center',block:'nearest'})}
 async function hist(){parar();let[{data:t},{data:c}]=await Promise.all([sb.from('treinos').select('*').eq('user_id',me.id).order('data',{ascending:false}).order('id',{ascending:false}),sb.from('corridas').select('*')])
 HM=HM||hoje().slice(0,7);t=t.filter(x=>x.data.startsWith(HM));HT=t;const C=Object.fromEntries(c.filter(x=>x.treino_id).map(x=>[x.treino_id,x])),h=hoje()
 app.innerHTML=`<h1>Histórico</h1><div class="mes"><button onclick="hmes(-1)" aria-label="Mês anterior"><i class="ph ph-caret-left"></i></button><b>${MS[+HM.slice(5)-1]} ${HM.slice(0,4)}</b><button onclick="hmes(1)" aria-label="Próximo mês" ${HM>=h.slice(0,7)?'disabled':''}><i class="ph ph-caret-right"></i></button></div><div class="ex">${t.map(x=>{const r=C[x.id],nm=x.ficha=='R'?(r?`Corrida ${kg(r.km)} km, ${tmp(r.seg)}`:'Corrida'):x.ficha=='X'?esc(x.atividade):P[x.nivel]?.[2][x.ficha]?.[0]||'Treino '+x.ficha
