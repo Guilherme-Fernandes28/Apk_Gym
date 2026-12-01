@@ -59,7 +59,9 @@ input:focus{border-color:var(--ac);outline:0}
 .li .x{padding:6px}
 .hd{display:flex;align-items:center;gap:12px}
 .hd .lk{margin:0;color:var(--ac);font-weight:600}
+.ex>.li:first-child{border-top:0;padding-top:0}
 .li.e2{grid-template-columns:22px 1fr auto auto}
+.hn .ck{color:var(--ok);font-size:18px}
 .hn .tag{margin-left:6px;font-size:12px}
 .li.e{grid-template-columns:22px 1fr auto auto auto}
 .hn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;text-align:left;font:inherit}
@@ -356,21 +358,23 @@ async function treino(){const ex=plano.filter(e=>e.nivel==pf.nivel&&e.ficha==F).
 const{data:u}=await sb.from('ultimo').select('*').in('nome',ex.map(e=>e.nome)),U=lc('ult')||{};u?.forEach(x=>U[x.nome]=x.series);lc('ult',U)
 k=0;window.S=S=ex.map(e=>({e,s:[...Array(e.series)].map((_,i)=>({...(U[e.nome]?.[i]||U[e.nome]?.at(-1)||{r:'',p:''})}))}));tela()}
 
-function tela(){sv();const x=S[k],t=x&&/prancha/i.test(x.e.nome),u=k>=S.length-1,vd=x&&VD[x.e.nivel]?.[x.e.nome]
+function tela(){sv();const x=S[k],t=x&&/prancha/i.test(x.e.nome),u=k>=S.length-1||S.every((y,j)=>j==k||y.ok),vd=x&&VD[x.e.nivel]?.[x.e.nome]
 app.innerHTML=`<div class="top"><button class="sai" onclick="saiTr()"><i class="ph ph-arrow-left"></i>Sair</button><button class="sai" onclick="visao()"><i class="ph ph-list-numbers"></i>Ordem</button></div>
 <h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
-${x?`<div class="bar" style="margin-top:22px;grid-template-columns:repeat(${S.length},1fr)">${S.map((_,j)=>`<i class="${j<=k?'ok':''}"></i>`).join('')}</div>
+${x?`<div class="bar" style="margin-top:22px;grid-template-columns:repeat(${S.length},1fr)">${S.map((y,j)=>`<i class="${y.ok||j==k?'ok':''}"></i>`).join('')}</div>
 <div class="ex"><header><h1>${esc(x.e.nome)}</h1><button class="x" onclick="tirar()" aria-label="Remover exercício"><i class="ph ph-trash"></i></button></header>${vd?`<button class="vb" onclick="vid()"><i class="ph ph-${x.v?'x':'play-circle'}"></i>${x.v?'Fechar vídeo':'Ver como faz'}</button>${x.v?`<div class="vi"><iframe src="https://www.youtube-nocookie.com/embed/${vd}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:''}`:''}
 <div class="row ${t?'r1':''} mu"><span></span>${t?'<span>Tempo (seg)</span>':'<span>Reps</span><span>Peso (kg)</span>'}</div>
 ${x.s.map((s,j)=>`<div class="row ${t?'r1':''}"><span class="mu">Série ${j+1}</span><input inputmode="numeric" value="${esc(s.r)}" oninput="S[${k}].s[${j}].r=this.value;chk()">${t?'':`<input inputmode="decimal" value="${esc(s.p)}" oninput="S[${k}].s[${j}].p=this.value;sv()">`}</div>`).join('')}
 <div class="lin"><button onclick="serie(-1)">Tirar série</button><button onclick="serie(1)">Mais série</button></div></div>`:'<p class="mu" style="margin-top:24px">Nenhum exercício neste treino.</p>'}
-<button class="pri" id="tb" ${x&&!u&&!ok()?'disabled':''} onclick="${u?'concluir(this)':'prox()'}">${u?'Concluir treino':'Terminei o exercício'}</button>
+<button class="pri" id="tb" ${x&&!u&&!ok()?'disabled':''} onclick="${u?'concluir(this)':'fx()'}">${u?'Concluir treino':'Terminei o exercício'}</button>
 <div class="fim">${k?'<button onclick="ant()">Exercício anterior</button>':'<span></span>'}${x&&!u?'<button onclick="prox()">Pular exercício</button>':''}</div>`}
 
 const sv=()=>localStorage.tr=JSON.stringify({u:me.id,n:pf.nivel,F,k,S}),fora=()=>localStorage.removeItem('tr')
 const ok=()=>S[k].s.every(s=>String(s.r).trim()),chk=()=>{tb.disabled=!ok()&&k<S.length-1;sv()}
 function ant(){k--;tela()}
-function prox(){k++;tela()}
+const nx=()=>{const j=S.findIndex((y,i)=>i>k&&!y.ok);return j<0?S.findIndex(y=>!y.ok):j}
+function prox(){const j=S.findIndex((y,i)=>i>k&&!y.ok);k=j<0?Math.min(k+1,S.length-1):j;tela()}
+function fx(){S[k].ok=1;const j=nx();k=j<0?S.length-1:j;tela()}
 function vid(){S[k].v=!S[k].v;tela()}
 
 async function serie(d){const x=S[k];if(d<0&&x.s.length<2)return
@@ -386,7 +390,7 @@ if(error)return aviso(error.code=='23505'?'Esse exercício já está neste trein
 plano.push(e);S.push({e,s:[0,1,2].map(()=>({r:'',p:''}))});vv?visao():tela()}
 
 function visao(){sv();app.innerHTML=`<div class="top"><button class="sai" onclick="tela()"><i class="ph ph-arrow-left"></i>Voltar ao treino</button><button class="sai" onclick="novo(1)"><i class="ph ph-plus"></i>Exercício</button></div><h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
-<div class="ex">${S.map((x,i)=>`<div class="li e2"><span class="mu">${i+1}</span><button class="hn" onclick="ir(${i})">${esc(x.e.nome)}${i==k?'<span class="tag">Agora</span>':''}</button><button class="x" onclick="mv(${i},-1)" ${i?'':'disabled'} aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button class="x" onclick="mv(${i},1)" ${i<S.length-1?'':'disabled'} aria-label="Descer"><i class="ph ph-arrow-down"></i></button></div>`).join('')}</div>`}
+<div class="ex">${S.map((x,i)=>`<div class="li e2"><span class="mu">${i+1}</span><button class="hn" onclick="ir(${i})">${x.ok?'<i class="ph-fill ph-check-circle ck"></i>':''}${esc(x.e.nome)}${i==k?'<span class="tag">Agora</span>':''}</button><button class="x" onclick="mv(${i},-1)" ${i?'':'disabled'} aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button class="x" onclick="mv(${i},1)" ${i<S.length-1?'':'disabled'} aria-label="Descer"><i class="ph ph-arrow-down"></i></button></div>`).join('')}</div>`}
 
 function ir(i){k=i;tela()}
 
@@ -404,7 +408,7 @@ async function concluir(b){b.disabled=true
 const it={data:hoje(),nivel:pf.nivel,ficha:F,u:S.filter(x=>x.s.some(s=>s.r||s.p)).map(x=>({user_id:me.id,nome:x.e.nome,series:x.s})),d:S.map(x=>({n:x.e.nome,s:x.s}))},U=lc('ult')||{}
 it.u.forEach(x=>U[x.nome]=x.series);lc('ult',U);lc('fila',[...(lc('fila')||[]),it]);fora();avanca()}
 
-Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela,saiTr,evol})
+Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela,saiTr,evol,fx})
 const{data:{session}}=await sb.auth.getSession().catch(()=>({data:{}})),cm=JSON.parse(localStorage.c_me||'null');session?carregar(session.user):!navigator.onLine&&cm?carregar(cm):login()
 </script>
 </body>
