@@ -59,6 +59,8 @@ input:focus{border-color:var(--ac);outline:0}
 .li .x{padding:6px}
 .hd{display:flex;align-items:center;gap:12px}
 .hd .lk{margin:0;color:var(--ac);font-weight:600}
+.li.e2{grid-template-columns:22px 1fr auto auto}
+.hn .tag{margin-left:6px;font-size:12px}
 .li.e{grid-template-columns:22px 1fr auto auto auto}
 .hn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;text-align:left;font:inherit}
 .hn i{color:var(--mu);font-size:15px}
@@ -133,6 +135,7 @@ input[type=date]{min-height:44px}
 .dots{display:flex;justify-content:space-between;margin-top:14px}
 .dot{width:36px;height:36px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:13px;color:var(--mu)}
 .dot.on{background:var(--fo);color:#1c0d03;font-weight:600}
+.dot.on.ant{background:rgba(255,122,47,.22);color:var(--fo)}
 .dot.hj{box-shadow:inset 0 0 0 2px var(--tx)}
 .in{animation:in .5s var(--e) both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
@@ -203,7 +206,7 @@ const[{data:pe},{data:tr},{data:ps}]=await Promise.all([sb.from('perfis').select
 pe.sort((a,b)=>(b.id==me.id)-(a.id==me.id));PS=ps;TR=tr;PE=pe;const h=hoje(),s0=seg(h),ul=ps[0],dd=ul?Math.round((Date.parse(h)-Date.parse(ul.data))/864e5):99,vz=dd>=30
 const of=pe.map((p,k)=>{const d=new Set(tr.filter(t=>t.user_id==p.id).map(t=>t.data))
 const n=[...d].filter(x=>x.startsWith(h.slice(0,7))).length
-return`<div class="ex in" style="animation-delay:${180+k*60}ms"><header>${esc(p.nome)}<span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'} no mês</span></header><div class="dots">${'STQQSSD'.split('').map((l,i)=>`<span class="dot ${d.has(dia(s0,i))?'on':''} ${dia(s0,i)==h?'hj':''}">${l}</span>`).join('')}</div></div>`}).join('')
+return`<div class="ex in" style="animation-delay:${180+k*60}ms"><header>${esc(p.nome)}<span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'} em ${MS[+h.slice(5,7)-1].toLowerCase()}</span></header><div class="dots">${'STQQSSD'.split('').map((l,i)=>`<span class="dot ${d.has(dia(s0,i))?'on':''} ${dia(s0,i).slice(0,7)<h.slice(0,7)?'ant':''} ${dia(s0,i)==h?'hj':''}">${l}</span>`).join('')}</div></div>`}).join('')
 app.innerHTML=`<div class="top"><div><small>Olá,</small><h1>${esc(pf.nome)}</h1></div><button class="sai" onclick="sair()"><i class="ph ph-sign-out"></i>Sair</button></div>
 <div class="nv in"><span>${ni}</span><span class="mu">${pf.nivel<3?`treino ${pf.feitos+1} de ${LIM[pf.nivel]}`:'sem limite de treinos'}</span></div>
 ${pf.nivel<3?`<div class="bar in" style="grid-template-columns:repeat(${LIM[pf.nivel]},1fr)">${[...Array(LIM[pf.nivel]).keys()].map(i=>`<i class="${i<pf.feitos?'ok':''}"></i>`).join('')}</div><button class="pul" onclick="nivel()">Pular para ${P[pf.nivel+1][0]}</button>`:''}
@@ -314,7 +317,7 @@ const{data:u}=await sb.from('ultimo').select('*').in('nome',ex.map(e=>e.nome)),U
 k=0;window.S=S=ex.map(e=>({e,s:[...Array(e.series)].map((_,i)=>({...(U[e.nome]?.[i]||U[e.nome]?.at(-1)||{r:'',p:''})}))}));tela()}
 
 function tela(){FIM=0;sv();const x=S[k],t=x&&/prancha/i.test(x.e.nome),u=k>=S.length-1,vd=x&&VD[x.e.nivel]?.[x.e.nome]
-app.innerHTML=`<div class="top"><button class="sai" onclick="confirm('Sair sem salvar o treino?')&&(fora(),home())"><i class="ph ph-arrow-left"></i>Sair</button><button class="sai" onclick="novo()"><i class="ph ph-plus"></i>Exercício</button></div>
+app.innerHTML=`<div class="top"><button class="sai" onclick="confirm('Sair sem salvar o treino?')&&(fora(),home())"><i class="ph ph-arrow-left"></i>Sair</button><button class="sai" onclick="visao()"><i class="ph ph-list-numbers"></i>Ordem</button></div>
 <h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
 ${x?`<div class="bar" style="margin-top:22px;grid-template-columns:repeat(${S.length},1fr)">${S.map((_,j)=>`<i class="${j<=k?'ok':''}"></i>`).join('')}</div>
 <div class="ex in"><header><h1>${esc(x.e.nome)}</h1><button class="x" onclick="tirar()" aria-label="Remover exercício"><i class="ph ph-trash"></i></button></header>${vd?`<button class="vb" onclick="vid()"><i class="ph ph-${x.v?'x':'play-circle'}"></i>${x.v?'Fechar vídeo':'Ver como faz'}</button>${x.v?`<div class="vi"><iframe src="https://www.youtube-nocookie.com/embed/${vd}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:''}`:''}
@@ -345,10 +348,19 @@ await sb.from('exercicios').update({series:x.e.series}).eq('id',x.e.id);tela()}
 async function tirar(){if(!confirm('Remover '+S[k].e.nome+' deste treino?'))return
 await sb.from('exercicios').delete().eq('id',S[k].e.id);plano=plano.filter(e=>e!=S[k].e);S.splice(k,1);k=Math.max(0,Math.min(k,S.length-1));tela()}
 
-async function novo(){const nome=prompt('Nome do exercício')?.trim();if(!nome)return
+async function novo(vv){const nome=prompt('Nome do exercício')?.trim();if(!nome)return
 const{data:e,error}=await sb.from('exercicios').insert({nivel:pf.nivel,ficha:F,ordem:Math.max(-1,...S.map(x=>x.e.ordem))+1,nome,series:3}).select().single()
 if(error)return alert('Esse exercício já está neste treino.')
-plano.push(e);S.push({e,s:[0,1,2].map(()=>({r:'',p:''}))});tela()}
+plano.push(e);S.push({e,s:[0,1,2].map(()=>({r:'',p:''}))});vv?visao():tela()}
+
+function visao(){sv();app.innerHTML=`<div class="top"><button class="sai" onclick="tela()"><i class="ph ph-arrow-left"></i>Voltar ao treino</button><button class="sai" onclick="novo(1)"><i class="ph ph-plus"></i>Exercício</button></div><h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
+<div class="ex">${S.map((x,i)=>`<div class="li e2"><span class="mu">${i+1}</span><button class="hn" onclick="ir(${i})">${esc(x.e.nome)}${i==k?'<span class="tag">Agora</span>':''}</button><button class="x" onclick="mv(${i},-1)" ${i?'':'disabled'} aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button class="x" onclick="mv(${i},1)" ${i<S.length-1?'':'disabled'} aria-label="Descer"><i class="ph ph-arrow-down"></i></button></div>`).join('')}</div>`}
+
+function ir(i){k=i;tela()}
+
+async function mv(i,d){const c=S[k];[S[i],S[i+d]]=[S[i+d],S[i]];k=S.indexOf(c)
+const ch=S.map(x=>x.e).filter((e,o)=>e.ordem!=o&&(e.ordem=o,1));visao()
+if((await Promise.all(ch.map(e=>sb.from('exercicios').update({ordem:e.ordem}).eq('id',e.id)))).some(x=>x.error))alert(NET)}
 
 async function feito(){if(!confirm('Marcar o treino '+F+' como feito, sem preencher as séries?'))return
 if((await sb.from('treinos').insert({data:hoje(),nivel:pf.nivel,ficha:F})).error)return alert(NET);fora();avanca()}
@@ -362,7 +374,7 @@ let tr;const ok=!(await sb.from('ultimo').upsert(S.filter(x=>x.s.some(s=>s.r||s.
 if(!ok){if(tr)await sb.from('treinos').delete().eq('id',tr.id);b.disabled=false;return alert(NET)}
 fora();avanca()}
 
-Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,pular,descanso,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm})
+Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,pular,descanso,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela})
 const{data:{session}}=await sb.auth.getSession();session?carregar(session.user):login()
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
 </script>
