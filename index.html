@@ -76,6 +76,8 @@ input:focus{border-color:var(--ac);outline:0}
 .gr circle{fill:var(--bg);stroke:var(--ac);stroke-width:2.5}
 .gr text{fill:var(--mu);font-size:12px}
 .li .hn i{font-size:15px}
+.pend{display:flex;gap:8px;align-items:center;margin-top:16px;padding:12px 14px;border:1px dashed var(--ln);border-radius:14px;color:var(--mu);font-size:14px}
+.pend i{font-size:20px}
 .li2{display:flex;justify-content:space-between;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--ln)}
 .hi{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .hi:first-child{border:0;padding-top:0}
@@ -150,6 +152,7 @@ input[type=date]{min-height:44px}
 </head>
 <body>
 <main></main>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm'
 const sb=createClient('https://upthrvblrozwavgiuvza.supabase.co','sb_publishable_TggIErGqxrAapEYGvPUzew_JpUX02ZC')
@@ -184,6 +187,16 @@ const LIM=[4,5,5],NET='Não deu para salvar. Confira a internet e toque de novo,
 let me,pf,plano,S,F,PS,k=0
 const dlg=(m,{input,cancel=1}={})=>new Promise(res=>{const d=document.createElement('div');d.className='mdl';d.innerHTML=`<div class="mb"><p>${esc(m)}</p>${input!=null?`<input value="${esc(input)}">`:''}<div class="lin">${cancel?'<button data-v="0">Cancelar</button>':''}<button class="ok" data-v="1">OK</button></div></div>`;document.body.append(d)
 const i=d.querySelector('input'),fim=v=>{d.remove();res(input!=null?(v?i.value:null):v)};i?.focus();i?.addEventListener('keydown',e=>e.key=='Enter'&&fim(1));d.onclick=e=>{const b=e.target.closest('[data-v]');if(b)fim(b.dataset.v=='1')}})
+const ck=k=>'c_'+me.id+'_'+k,lc=(k,v)=>v===undefined?JSON.parse(localStorage[ck(k)]||'null'):(localStorage[ck(k)]=JSON.stringify(v),v),OFF='Sem internet agora. Essa parte precisa de conexão.'
+let enviando,mais
+async function envia(){if(enviando)return mais=1;enviando=1;try{const q=lc('fila')||[]
+while(q.length){const it=q[0];if(it.u?.length&&(await sb.from('ultimo').upsert(it.u)).error)break
+const{data:tr,error}=await sb.from('treinos').insert({data:it.data,nivel:it.nivel,ficha:it.ficha}).select().single();if(error)break
+if(it.d&&(await sb.from('cargas').insert({treino_id:tr.id,dados:it.d})).error){await sb.from('treinos').delete().eq('id',tr.id);break}
+q.shift();lc('fila',q)}
+if(!q.length&&lc('pfp')&&!(await sb.from('perfis').update({nivel:pf.nivel,pos:pf.pos,feitos:pf.feitos}).eq('id',me.id)).error)localStorage.removeItem(ck('pfp'))}finally{enviando=0;if(mais){mais=0;envia()}}}
+async function salvaPf(){lc('pf',pf);lc('pfp',1);await envia()}
+addEventListener('online',async()=>{if(!me)return;await envia();if(document.querySelector('.prox'))home()})
 const ask=m=>dlg(m),aviso=m=>dlg(m,{cancel:0}),pede=(m,v='')=>dlg(m,{input:v})
 async function saiTr(){if(await ask('Sair sem salvar o treino?')){fora();home()}}
 const kg=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})
@@ -200,19 +213,22 @@ if(error)return aviso({invalid_credentials:'Email ou senha errados.',user_alread
 if(!data.session)return aviso('Confirme o cadastro no seu email e depois clique em Entrar.')
 carregar(data.user)}
 
-async function carregar(u){me=u
-let{data:p}=await sb.from('perfis').select('*').eq('id',u.id).maybeSingle()
-if(!p){p={id:u.id,nome:u.user_metadata.nome||u.email.split('@')[0],nivel:0,pos:0,feitos:0};await sb.from('perfis').insert(p)}
-pf=p
-let{data:e}=await sb.from('exercicios').select('*')
-if(!e.length){await sb.from('exercicios').insert(semente());({data:e}=await sb.from('exercicios').select('*'))}
-plano=e
+async function carregar(u){me=u;localStorage.c_me=JSON.stringify(u)
+let{data:p,error:ep}=await sb.from('perfis').select('*').eq('id',u.id).maybeSingle()
+if(ep||lc('pfp'))p=lc('pf')||p
+if(!p&&!ep){p={id:u.id,nome:u.user_metadata.nome||u.email.split('@')[0],nivel:0,pos:0,feitos:0};await sb.from('perfis').insert(p)}
+if(!p)return aviso(OFF);pf=p;lc('pf',pf)
+let{data:e,error:ee}=await sb.from('exercicios').select('*');if(ee)e=lc('plano')||[]
+if(!ee&&!e.length){await sb.from('exercicios').insert(semente());({data:e}=await sb.from('exercicios').select('*'))}
+plano=e;lc('plano',e);envia()
 const t=JSON.parse(localStorage.tr||'null'),r=P[pf.nivel][1];F=r[pf.pos%r.length]
 if(t&&t.u==me.id&&t.n==pf.nivel&&t.F==F&&t.S.length){window.S=S=t.S;S.forEach(x=>x.e=plano.find(e=>e.id==x.e.id)||x.e);k=t.k;return tela()}
 home()}
 
 async function home(){const[ni,r,f]=P[pf.nivel];F=r[pf.pos%r.length]
-const[{data:pe},{data:tr},{data:ps}]=await Promise.all([sb.from('perfis').select('id,nome'),sb.from('treinos').select('user_id,data').order('data',{ascending:false}),sb.from('pesos').select('*').order('data',{ascending:false})])
+let[{data:pe},{data:tr},{data:ps}]=await Promise.all([sb.from('perfis').select('id,nome'),sb.from('treinos').select('user_id,data').order('data',{ascending:false}),sb.from('pesos').select('*').order('data',{ascending:false})])
+if(pe&&tr&&ps)lc('home',{pe,tr,ps});else({pe,tr,ps}=lc('home')||{pe:[{id:me.id,nome:pf.nome}],tr:[],ps:[]})
+const fq=lc('fila')||[];tr=tr.concat(fq.map(x=>({user_id:me.id,data:x.data})))
 pe.sort((a,b)=>(b.id==me.id)-(a.id==me.id));PS=ps;TR=tr;PE=pe;const h=hoje(),s0=seg(h),ul=ps[0],dd=ul?Math.round((Date.parse(h)-Date.parse(ul.data))/864e5):99,vz=dd>=30
 const of=pe.map((p,k)=>{const d=new Set(tr.filter(t=>t.user_id==p.id).map(t=>t.data))
 const n=[...d].filter(x=>x.startsWith(h.slice(0,7))).length
@@ -222,7 +238,7 @@ app.innerHTML=`<div class="top"><div><small>Olá,</small><h1>${esc(pf.nome)}</h1
 ${pf.nivel<3?`<div class="bar in" style="grid-template-columns:repeat(${LIM[pf.nivel]},1fr)">${[...Array(LIM[pf.nivel]).keys()].map(i=>`<i class="${i<pf.feitos?'ok':''}"></i>`).join('')}</div><button class="pul" onclick="nivel()">Pular para ${P[pf.nivel+1][0]}</button>`:''}
 <section class="ex prox in" style="animation-delay:60ms"><div class="cab"><span class="let">${F}</span><div style="flex:1"><span class="mu">Próximo treino</span><h1>${f[F][0]}</h1></div><div class="nvb"><button onclick="mover(-1)" ${pf.pos?'':'disabled'} aria-label="Voltar treino"><i class="ph ph-caret-left"></i></button><button onclick="mover(1)" aria-label="Pular treino"><i class="ph ph-caret-right"></i></button></div></div><button class="pri" onclick="treino()"><i class="ph ph-barbell"></i>Começar treino ${F}</button><div class="lks"><button class="lk" onclick="fichas()">Ver todos os treinos</button><button class="lk" onclick="feito()">Já fiz esse treino</button></div></section>
 <button class="ex pso in ${vz?'vz':''}" style="animation-delay:90ms" onclick="pesos()"><i class="ph ph-scales"></i><div>${vz?'Hora de se pesar':'Seu peso'}<small>${ul?(vz?`Última pesagem há ${dd} dias`:`Próxima pesagem em ${30-dd} dias`):'Registre seu primeiro peso'}</small></div>${ul?`<b>${kg(ul.peso)} kg</b>`:'<i class="ph ph-caret-right"></i>'}</button>
-<div class="h2l in" style="animation-delay:120ms"><h2>Ofensiva</h2><button class="lk" onclick="ofens()">Ver ofensivas</button></div>${of}${nav(0)}`}
+${fq.length?`<p class="pend"><i class="ph ph-cloud-slash"></i>${fq.length>1?fq.length+' treinos guardados':'1 treino guardado'} no celular. Envia sozinho quando tiver internet.</p>`:''}<div class="h2l in" style="animation-delay:120ms"><h2>Ofensiva</h2><button class="lk" onclick="ofens()">Ver ofensivas</button></div>${of}${nav(0)}`}
 
 let EM=0
 const edm=L=>{EM=!EM;fichas(L)}
@@ -235,6 +251,7 @@ ${ex.map((e,i)=>EM?`<div class="li e"><span class="mu">${i+1}</span><button clas
 ${EM?`<div class="lin"><input id="nf" placeholder="Novo exercício"><button style="flex:none" onclick="addf('${L}')">Adicionar</button></div>`:''}</div>`}
 
 async function evol(id,L){const nome=plano.find(x=>x.id==id).nome,[{data:g},{data:t}]=await Promise.all([sb.from('cargas').select('treino_id,dados'),sb.from('treinos').select('id,data').eq('user_id',me.id)])
+if(!g||!t)return aviso(OFF)
 const D=Object.fromEntries(t.map(x=>[x.id,x.data])),num=v=>parseFloat(String(v).replace(',','.'))||0
 const A=g.map(c=>({d:D[c.treino_id],e:c.dados.find(x=>x.n==nome)})).filter(x=>x.d&&x.e?.s.some(s=>num(s.p))).map(x=>({d:x.d,s:x.e.s,m:Math.max(...x.e.s.map(s=>num(s.p)))})).sort((a,b)=>a.d<b.d?-1:1)
 const mx=Math.max(...A.map(x=>x.m)),mn=Math.min(...A.map(x=>x.m)),W=300,H=120,pt=A.map((x,i)=>[A.length>1?i/(A.length-1)*W:W/2,H-(x.m-mn)/(mx-mn||1)*H+10]),br=d=>d.split('-').reverse().slice(0,2).join('/')
@@ -251,7 +268,7 @@ if((await sb.from('exercicios').delete().eq('id',id)).error)return aviso(NET);pl
 
 async function addf(L){const nome=v('nf');if(!nome)return
 const{data:e,error}=await sb.from('exercicios').insert({nivel:pf.nivel,ficha:L,ordem:Math.max(-1,...plano.filter(x=>x.nivel==pf.nivel&&x.ficha==L).map(x=>x.ordem))+1,nome,series:3}).select().single()
-if(error)return aviso('Esse exercício já está neste treino.');plano.push(e);fichas(L)}
+if(error)return aviso(error.code=='23505'?'Esse exercício já está neste treino.':NET);plano.push(e);fichas(L)}
 
 async function ordem(L,id,d){const ex=plano.filter(e=>e.nivel==pf.nivel&&e.ficha==L).sort((a,b)=>a.ordem-b.ordem),i=ex.findIndex(e=>e.id==id);[ex[i],ex[i+d]]=[ex[i+d],ex[i]]
 const ch=ex.filter((e,o)=>e.ordem!=o&&(e.ordem=o,1)),r=await Promise.all(ch.map(e=>sb.from('exercicios').update({ordem:e.ordem}).eq('id',e.id)))
@@ -259,12 +276,13 @@ if(r.some(x=>x.error))aviso(NET);fichas(L)}
 
 async function mover(d){const r=P[pf.nivel][1],nx=r[(pf.pos+d)%r.length]
 if(!await ask(d>0?`Pular o treino ${F}? Ele não conta na ofensiva, e o próximo vira o ${nx}.`:`Voltar para o treino ${nx}?`))return
-pf.pos+=d;fora();if((await sb.from('perfis').update({pos:pf.pos}).eq('id',me.id)).error){pf.pos-=d;aviso(NET)}home()}
+pf.pos+=d;fora();await salvaPf();home()}
 
 const tmp=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 const nav=t=>`<nav class="tab"><button class="${t?'':'sel'}" onclick="home()"><i class="ph ph-barbell"></i>Academia</button><button class="${t==1?'sel':''}" onclick="corridas()"><i class="ph ph-sneaker-move"></i>Corridas</button><button class="${t==2?'sel':''}" onclick="ativ()"><i class="ph ph-soccer-ball"></i>Atividades</button><button class="${t==3?'sel':''}" onclick="hist()"><i class="ph ph-clock-counter-clockwise"></i>Histórico</button></nav>`
 
 async function corridas(){const{data:c}=await sb.from('corridas').select('*').order('data',{ascending:false}).order('id',{ascending:false})
+if(!c)return aviso(OFF)
 const pc=x=>x.seg/x.km,h=hoje()
 app.innerHTML=`<h1>Corridas</h1>
 ${c.length?`<div class="sts"><div class="ex"><small>Melhor pace</small><b>${tmp(Math.min(...c.map(pc)))}</b> <span class="mu">/km</span></div><div class="ex"><small>Mais longa</small><b>${kg(Math.max(...c.map(x=>x.km)))}</b> <span class="mu">km</span></div></div>`:''}
@@ -273,13 +291,14 @@ ${c.map((x,i)=>{const a=c[i+1],d=a?Math.round(pc(x)-pc(a)):0;return`<div class="
 ${nav(1)}`}
 
 async function ativ(){const{data:a}=await sb.from('treinos').select('id,data,atividade').eq('user_id',me.id).eq('ficha','X').order('data',{ascending:false}),h=hoje()
+if(!a)return aviso(OFF)
 app.innerHTML=`<h1>Atividades</h1>
 <div class="ex" style="margin-top:16px"><div class="fm"><label>Atividade<input id="an" list="al" placeholder="Futebol"></label><label>Data<input id="ad" type="date" value="${h}" max="${h}"></label></div><datalist id="al">${[...new Set(['Futebol',...a.map(x=>x.atividade)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button class="pri" onclick="sati(this)">Salvar atividade</button></div>
 ${a.map(x=>`<div class="ps cr"><b>${esc(x.atividade)}</b><span class="mu">${x.data.split('-').reverse().join('/')}</span></div>`).join('')}
 ${nav(2)}`}
 
 async function sati(b){const atividade=v('an'),data=v('ad')||hoje();if(!atividade)return aviso('Escreva qual atividade você fez.')
-b.disabled=true;await sb.from('treinos').insert({data,ficha:'X',atividade});ativ()}
+b.disabled=true;if((await sb.from('treinos').insert({data,ficha:'X',atividade})).error){b.disabled=false;return aviso(NET)}ativ()}
 
 let HT=[],HM,TR=[],PE=[],CGS=[]
 async function carga(id){const x=HT.find(t=>t.id==id),{data}=await sb.from('cargas').select('*').eq('treino_id',id).single();window.CG=data
@@ -303,6 +322,7 @@ ${PE.map(u=>{const d=new Set(TR.filter(t=>t.user_id==u.id&&t.data.startsWith(p))
 return`<div class="ex"><header>${esc(u.nome)}<span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'}</span></header><div class="cal">${'STQQSSD'.split('').map(l=>`<b>${l}</b>`).join('')}${'<span></span>'.repeat(bl)}${[...Array(nd).keys()].map(i=>{const dt=p+'-'+String(i+1).padStart(2,'0');return`<span class="dot ${d.has(dt)?'on':''} ${dt==h?'hj':''}">${i+1}</span>`}).join('')}</div></div>`}).join('')}`
 app.querySelector('.mss .sel')?.scrollIntoView({inline:'center',block:'nearest'})}
 async function hist(){let[{data:t},{data:c},{data:g}]=await Promise.all([sb.from('treinos').select('*').eq('user_id',me.id).order('data',{ascending:false}).order('id',{ascending:false}),sb.from('corridas').select('*'),sb.from('cargas').select('id,treino_id')])
+if(!t||!c||!g)return aviso(OFF)
 HM=HM||hoje().slice(0,7);t=t.filter(x=>x.data.startsWith(HM));HT=t;CGS=g;const C=Object.fromEntries(c.filter(x=>x.treino_id).map(x=>[x.treino_id,x])),h=hoje()
 app.innerHTML=`<h1>Histórico</h1><div class="mes"><button onclick="hmes(-1)" aria-label="Mês anterior"><i class="ph ph-caret-left"></i></button><b>${MS[+HM.slice(5)-1]} ${HM.slice(0,4)}</b><button onclick="hmes(1)" aria-label="Próximo mês" ${HM>=h.slice(0,7)?'disabled':''}><i class="ph ph-caret-right"></i></button></div><div class="ex">${t.map(x=>{const r=C[x.id],nm=x.ficha=='R'?(r?`Corrida ${kg(r.km)} km, ${tmp(r.seg)}`:'Corrida'):x.ficha=='X'?esc(x.atividade):P[x.nivel]?.[2][x.ficha]?.[0]||'Treino '+x.ficha
 return`<div class="hi"><i class="ph ph-${x.ficha=='R'?'sneaker-move':x.ficha=='X'?'soccer-ball':'barbell'}"></i>${g.some(z=>z.treino_id==x.id)?`<button class="hn" onclick="carga(${x.id})">${nm}<i class="ph ph-pencil-simple"></i></button>`:`<span>${nm}</span>`}<input type="date" value="${x.data}" max="${h}" onchange="mdata(${x.id},this.value)"><button class="x" onclick="apagar(${x.id})" aria-label="Apagar"><i class="ph ph-trash"></i></button></div>`}).join('')||'<p class="mu">Nada lançado ainda.</p>'}</div>${nav(3)}`}
@@ -316,23 +336,24 @@ hist()}
 
 async function scor(b){const km=parseFloat(v('ck').replace(',','.')),seg=(+v('cm')||0)*60+(+v('cs')||0),data=v('cd')||hoje()
 if(!(km>0)||!(seg>0))return aviso('Coloque a distância e o tempo da corrida.')
-b.disabled=true;const{data:tr}=await sb.from('treinos').insert({data,ficha:'R'}).select().single();await sb.from('corridas').insert({data,km,seg,treino_id:tr.id});corridas()}
+b.disabled=true;const{data:tr}=await sb.from('treinos').insert({data,ficha:'R'}).select().single()
+if(!tr||(await sb.from('corridas').insert({data,km,seg,treino_id:tr.id})).error){if(tr)await sb.from('treinos').delete().eq('id',tr.id);b.disabled=false;return aviso(NET)}corridas()}
 
 function pesos(){app.innerHTML=`<div class="top"><button class="sai" onclick="home()"><i class="ph ph-arrow-left"></i>Voltar</button></div><h1 class="tt">Peso</h1>
 <div class="ex"><input id="pk" inputmode="decimal" placeholder="Peso de hoje (kg)"><button class="pri" onclick="spes(this)">Salvar peso</button></div>
 ${PS.map((p,i)=>{const d=PS[i+1]?p.peso-PS[i+1].peso:null;return`<div class="ps"><span class="mu">${p.data.split('-').reverse().join('/')}</span><b>${kg(p.peso)} kg</b><span class="mu">${d==null?'':(d>0?'+':'')+kg(d)+' kg'}</span></div>`}).join('')}`}
 
 async function spes(b){const n=parseFloat(v('pk').replace(',','.'));if(!(n>0))return aviso('Digite o peso, por exemplo 80,5')
-b.disabled=true;await sb.from('pesos').upsert({user_id:me.id,data:hoje(),peso:n},{onConflict:'user_id,data'})
-;({data:PS}=await sb.from('pesos').select('*').order('data',{ascending:false}));pesos()}
+b.disabled=true;if((await sb.from('pesos').upsert({user_id:me.id,data:hoje(),peso:n},{onConflict:'user_id,data'})).error){b.disabled=false;return aviso(NET)}
+({data:PS}=await sb.from('pesos').select('*').order('data',{ascending:false}));pesos()}
 
 async function nivel(){if(!await ask('Passar para '+P[pf.nivel+1][0]+'?'))return
-Object.assign(pf,{nivel:pf.nivel+1,pos:0,feitos:0});await sb.from('perfis').update({nivel:pf.nivel,pos:0,feitos:0}).eq('id',me.id);home()}
+Object.assign(pf,{nivel:pf.nivel+1,pos:0,feitos:0});await salvaPf();home()}
 
-async function sair(){fora();await sb.auth.signOut();login()}
+async function sair(){fora();localStorage.removeItem('c_me');await sb.auth.signOut();login()}
 
 async function treino(){const ex=plano.filter(e=>e.nivel==pf.nivel&&e.ficha==F).sort((a,b)=>a.ordem-b.ordem)
-const{data:u}=await sb.from('ultimo').select('*').in('nome',ex.map(e=>e.nome)),U=Object.fromEntries(u.map(x=>[x.nome,x.series]))
+const{data:u}=await sb.from('ultimo').select('*').in('nome',ex.map(e=>e.nome)),U=lc('ult')||{};u?.forEach(x=>U[x.nome]=x.series);lc('ult',U)
 k=0;window.S=S=ex.map(e=>({e,s:[...Array(e.series)].map((_,i)=>({...(U[e.nome]?.[i]||U[e.nome]?.at(-1)||{r:'',p:''})}))}));tela()}
 
 function tela(){sv();const x=S[k],t=x&&/prancha/i.test(x.e.nome),u=k>=S.length-1,vd=x&&VD[x.e.nivel]?.[x.e.nome]
@@ -361,7 +382,7 @@ await sb.from('exercicios').delete().eq('id',S[k].e.id);plano=plano.filter(e=>e!
 
 async function novo(vv){const nome=(await pede('Nome do exercício'))?.trim();if(!nome)return
 const{data:e,error}=await sb.from('exercicios').insert({nivel:pf.nivel,ficha:F,ordem:Math.max(-1,...S.map(x=>x.e.ordem))+1,nome,series:3}).select().single()
-if(error)return aviso('Esse exercício já está neste treino.')
+if(error)return aviso(error.code=='23505'?'Esse exercício já está neste treino.':NET)
 plano.push(e);S.push({e,s:[0,1,2].map(()=>({r:'',p:''}))});vv?visao():tela()}
 
 function visao(){sv();app.innerHTML=`<div class="top"><button class="sai" onclick="tela()"><i class="ph ph-arrow-left"></i>Voltar ao treino</button><button class="sai" onclick="novo(1)"><i class="ph ph-plus"></i>Exercício</button></div><h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
@@ -374,20 +395,17 @@ const ch=S.map(x=>x.e).filter((e,o)=>e.ordem!=o&&(e.ordem=o,1));visao()
 if((await Promise.all(ch.map(e=>sb.from('exercicios').update({ordem:e.ordem}).eq('id',e.id)))).some(x=>x.error))aviso(NET)}
 
 async function feito(){if(!await ask('Marcar o treino '+F+' como feito, sem preencher as séries?'))return
-if((await sb.from('treinos').insert({data:hoje(),nivel:pf.nivel,ficha:F})).error)return aviso(NET);fora();avanca()}
+lc('fila',[...(lc('fila')||[]),{data:hoje(),nivel:pf.nivel,ficha:F}]);fora();avanca()}
 
 async function avanca(){pf.pos++;pf.feitos++;if(pf.nivel<3&&pf.feitos>=LIM[pf.nivel])Object.assign(pf,{nivel:pf.nivel+1,pos:0,feitos:0})
-const{error}=await sb.from('perfis').update({nivel:pf.nivel,pos:pf.pos,feitos:pf.feitos}).eq('id',me.id)
-if(error)aviso('O treino foi salvo, mas a sequência não atualizou. Feche e abra o app com internet.');home()}
+await salvaPf();home()}
 
 async function concluir(b){b.disabled=true
-let tr;const ok=!(await sb.from('ultimo').upsert(S.filter(x=>x.s.some(s=>s.r||s.p)).map(x=>({user_id:me.id,nome:x.e.nome,series:x.s})))).error&&(tr=(await sb.from('treinos').insert({data:hoje(),nivel:pf.nivel,ficha:F}).select().single()).data)&&!(await sb.from('cargas').insert({treino_id:tr.id,dados:S.map(x=>({n:x.e.nome,s:x.s}))})).error
-if(!ok){if(tr)await sb.from('treinos').delete().eq('id',tr.id);b.disabled=false;return aviso(NET)}
-fora();avanca()}
+const it={data:hoje(),nivel:pf.nivel,ficha:F,u:S.filter(x=>x.s.some(s=>s.r||s.p)).map(x=>({user_id:me.id,nome:x.e.nome,series:x.s})),d:S.map(x=>({n:x.e.nome,s:x.s}))},U=lc('ult')||{}
+it.u.forEach(x=>U[x.nome]=x.series);lc('ult',U);lc('fila',[...(lc('fila')||[]),it]);fora();avanca()}
 
 Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela,saiTr,evol})
-const{data:{session}}=await sb.auth.getSession();session?carregar(session.user):login()
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
+const{data:{session}}=await sb.auth.getSession().catch(()=>({data:{}})),cm=JSON.parse(localStorage.c_me||'null');session?carregar(session.user):!navigator.onLine&&cm?carregar(cm):login()
 </script>
 </body>
 </html>
