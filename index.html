@@ -64,6 +64,13 @@ input:focus{border-color:var(--ac);outline:0}
 .li.e{grid-template-columns:22px 1fr auto auto auto}
 .hn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;text-align:left;font:inherit}
 .hn i{color:var(--mu);font-size:15px}
+.mdl{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:rgba(5,7,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fd .15s ease-out}
+.mb{width:100%;max-width:360px;padding:20px;background:var(--sf2);border:1px solid var(--ln);border-radius:20px;box-shadow:0 24px 60px -20px #000;animation:in .25s var(--e) both}
+.mb p{font-size:17px;line-height:1.4}
+.mb input{margin-top:14px}
+.mb .lin{margin-top:18px}
+.mb .ok{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+@keyframes fd{from{opacity:0}}
 .li2{display:flex;justify-content:space-between;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--ln)}
 .hi{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .hi:first-child{border:0;padding-top:0}
@@ -176,6 +183,10 @@ const semente=()=>P.flatMap(([,,f],nivel)=>Object.entries(f).flatMap(([ficha,[,s
 const VD={"0":{"Crucifixo":"uQIPgsELvgs","Supino Reto":"_4KDAZ59jkw","Puxada Frontal Aberta":"ftcql3-AMRs","Remada Unilateral":"X7F-Yf-j0ec","Desenvolvimento Sentado":"bFuat5b4QFA","Elevação Lateral":"nxCKW-unul0","Tríceps na Polia":"vzItkqTEq20","Tríceps Francês":"4piO_WPmCCE","Rosca Direta":"rc_7r56M3So","Prancha":"8GFqPC0I0sA","Cadeira Adutora":"C7eVG0crT6c","Mesa ou Cadeira Flexora":"cuWo-F7HDhY","Cadeira Extensora":"BHxNa16VQ7A","Agachamento":"bkDka7InYsY","Leg Press":"B0swveEoTnU","Panturrilha em Pé":"xU9KCMZkoxo","Abdominal Crunch":"27hLFDTivBg"},"1":{"Supino Reto":"XsgR_hm8AWA","Crucifixo Reto":"uQIPgsELvgs","Desenvolvimento":"bFuat5b4QFA","Elevação Lateral":"nxCKW-unul0","Puxada Aberta Pronada":"ftcql3-AMRs","Remada Curvada Pronada":"2Zdzq5I-EuI","Rosca Direta Barra W":"rc_7r56M3So","Tríceps Francês":"4piO_WPmCCE","Agachamento":"bkDka7InYsY","Leg Press":"B0swveEoTnU","Cadeira Extensora":"BHxNa16VQ7A","Mesa ou Cadeira Flexora":"cuWo-F7HDhY","Cadeira Adutora":"C7eVG0crT6c","Panturrilha em Pé":"xU9KCMZkoxo","Prancha":"8GFqPC0I0sA","Supino Inclinado":"lmwCGtNJmw0","Crucifixo Inclinado":"s71yh_Pxvk8","Elevação Frontal":"dmihuuva9KU","Crucifixo Inverso":"8pM2FNouJEc","Puxada Alta com Triângulo":"r7dgDP2N-DM","Remada Baixa Supinada":"YiBlwb32gqo","Rosca Alternada Banco Inclinado":"xcDpo1Ubi5k","Tríceps Corda":"vzItkqTEq20","Elevação Pélvica":"JSRjx5pB5aM","Levantamento Terra Romano":"PCa66EQ6nrw","Leg Press Unilateral":"B0swveEoTnU","Abdominal Crunch":"27hLFDTivBg"},"2":{"Crucifixo Inclinado":"s71yh_Pxvk8","Supino Inclinado":"ZC6OUpnOGiU","Supino Reto":"XsgR_hm8AWA","Supino Declinado ou Crossover":"XpCtQkrGueI","Desenvolvimento":"065aBb6e74U","Elevação Lateral":"CExlWefhPHg","Tríceps Francês":"4piO_WPmCCE","Tríceps Testa":"ERxhR3rxkns","Tríceps Corda":"sgs7VfTbhfk","Abdominal no Cabo":"2RnM0_hx4Y8","Agachamento":"7c_xinLJVZM","Avanço ou Afundo":"waPu1q3VhrM","Leg Press":"B0swveEoTnU","Cadeira Extensora":"BHxNa16VQ7A","Mesa ou Cadeira Flexora":"cuWo-F7HDhY","Cadeira Adutora":"C7eVG0crT6c","Panturrilha no Leg Press":"z-mIKVxAVS4","Puxada Aberta Pronada":"ftcql3-AMRs","Remada Curvada":"KqxuuZ9-4vs","Remada Unilateral":"X7F-Yf-j0ec","Remada Baixa Supinada":"YiBlwb32gqo","Rosca com Halter Banco 45°":"c5Rqh3yOcjc","Rosca Scott":"08htJeRN7vM","Rosca Martelo":"GJsi_Yw1TPo","Abdominal Crunch":"27hLFDTivBg","Elevação Frontal Pronada":"dmihuuva9KU","Crucifixo Inverso":"7EGNBHUpPyo","Elevação Pélvica":"JSRjx5pB5aM","Cadeira Flexora":"cuWo-F7HDhY","Mesa Flexora":"wLKqt8GvBbg","Stiff":"0u7Diq3hdFw","Panturrilha em Pé":"xU9KCMZkoxo"},"3":{"Supino Inclinado":"lmwCGtNJmw0","Supino Reto":"_4KDAZ59jkw","Crucifixo Reto":"uQIPgsELvgs","Pull Over":"tcwMNq8QkEU","Crossover":"tcwMNq8QkEU","Elevação Lateral":"qIq5thMEws0","Tríceps Testa":"ERxhR3rxkns","Tríceps Corda":"sgs7VfTbhfk","Cadeira Abdutora":"_p2pyypglbU","Cadeira Extensora":"BHxNa16VQ7A","Agachamento":"7c_xinLJVZM","Leg Press Unilateral":"RgQKL8EEonQ","Terra Sumô":"SQ480aJMCaE","Panturrilha em Pé":"xU9KCMZkoxo","Panturrilha no Leg Press ou Sentado":"z-mIKVxAVS4","Abdominal Crunch":"27hLFDTivBg","Elevação de Pernas Suspenso":"GQ3sn5J8_9g","Puxada Alta Supinada Aberta":"Uj58KaUkEEQ","Puxada Alta com Triângulo":"WDwg-G7kY3c","Remada Curvada Supinada":"DyCqe7vy_b8","Remada Baixa com Triângulo":"yZtFixy6_ek","Pull Down":"FyDqMjggYMw","Crucifixo Inverso":"7EGNBHUpPyo","Rosca Alternada Banco 45°":"xcDpo1Ubi5k","Rosca Scott":"08htJeRN7vM","Cadeira Flexora":"Mqe6s-ueopo","Mesa Flexora":"zICWI7KY2tk","Stiff":"u-Ha_ZO4Y_0","Agachamento Búlgaro":"2y6yH4m_nIY","Elevação Pélvica":"ecPr0ABLo1c","Desenvolvimento":"bFuat5b4QFA","Elevação Frontal":"8NEu2WkDWkU","Tríceps Francês":"4piO_WPmCCE","Rosca Direta Barra W":"rc_7r56M3So","Panturrilha no Leg Press":"z-mIKVxAVS4","Tríceps Mergulho no Banco":"LdfpvZPnUSI","Rosca Spider":"mY4w0tE26Fw","Panturrilha Sentado":"Bx6elAOgxMI"}}
 const LIM=[4,5,5],NET='Não deu para salvar. Confira a internet e toque de novo, o que você preencheu continua aqui.'
 let me,pf,plano,S,F,PS,k=0
+const dlg=(m,{input,cancel=1}={})=>new Promise(res=>{const d=document.createElement('div');d.className='mdl';d.innerHTML=`<div class="mb"><p>${esc(m)}</p>${input!=null?`<input value="${esc(input)}">`:''}<div class="lin">${cancel?'<button data-v="0">Cancelar</button>':''}<button class="ok" data-v="1">OK</button></div></div>`;document.body.append(d)
+const i=d.querySelector('input'),fim=v=>{d.remove();res(input!=null?(v?i.value:null):v)};i?.focus();i?.addEventListener('keydown',e=>e.key=='Enter'&&fim(1));d.onclick=e=>{const b=e.target.closest('[data-v]');if(b)fim(b.dataset.v=='1')}})
+const ask=m=>dlg(m),aviso=m=>dlg(m,{cancel:0}),pede=(m,v='')=>dlg(m,{input:v})
+async function saiTr(){if(await ask('Sair sem salvar o treino?')){fora();home()}}
 const kg=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})
 
 function login(){app.innerHTML=`<h1>Apk Gym</h1><p class="mu">Entre na sua conta ou crie uma nova.</p>
@@ -183,11 +194,11 @@ function login(){app.innerHTML=`<h1>Apk Gym</h1><p class="mu">Entre na sua conta
 <button class="pri">Entrar</button><button type="button" onclick="entrar(1,this)">Criar conta</button></form>`}
 
 async function entrar(novo,b){const email=v('em'),password=v('se')
-if(!email||!password||novo&&!v('nm'))return alert(novo?'Preencha nome, email e senha para criar a conta.':'Preencha o email e a senha.')
+if(!email||!password||novo&&!v('nm'))return aviso(novo?'Preencha nome, email e senha para criar a conta.':'Preencha o email e a senha.')
 b.disabled=true;setTimeout(()=>b.disabled=false,3000)
 const{data,error}=novo?await sb.auth.signUp({email,password,options:{data:{nome:v('nm')}}}):await sb.auth.signInWithPassword({email,password})
-if(error)return alert({invalid_credentials:'Email ou senha errados.',user_already_exists:'Esse email já tem conta. Toque em Entrar.',weak_password:'A senha precisa ter pelo menos 6 letras ou números.',email_address_invalid:'Esse email não é válido.'}[error.code]||'Não deu para entrar: '+error.message)
-if(!data.session)return alert('Confirme o cadastro no seu email e depois clique em Entrar.')
+if(error)return aviso({invalid_credentials:'Email ou senha errados.',user_already_exists:'Esse email já tem conta. Toque em Entrar.',weak_password:'A senha precisa ter pelo menos 6 letras ou números.',email_address_invalid:'Esse email não é válido.'}[error.code]||'Não deu para entrar: '+error.message)
+if(!data.session)return aviso('Confirme o cadastro no seu email e depois clique em Entrar.')
 carregar(data.user)}
 
 async function carregar(u){me=u
@@ -224,23 +235,23 @@ app.innerHTML=`<div class="top"><button class="sai" onclick="home()"><i class="p
 ${ex.map((e,i)=>EM?`<div class="li e"><span class="mu">${i+1}</span><button class="hn" onclick="ren(${e.id},'${L}')">${esc(e.nome)}<i class="ph ph-pencil-simple"></i></button><button class="x" onclick="ordem('${L}',${e.id},-1)" ${i?'':'disabled'} aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button class="x" onclick="ordem('${L}',${e.id},1)" ${i<ex.length-1?'':'disabled'} aria-label="Descer"><i class="ph ph-arrow-down"></i></button><button class="x" onclick="rmf(${e.id},'${L}')" aria-label="Remover"><i class="ph ph-trash"></i></button></div>`:`<div class="li"><span class="mu">${i+1}</span><span>${esc(e.nome)}</span><span class="mu">${e.series} séries</span></div>`).join('')}
 ${EM?`<div class="lin"><input id="nf" placeholder="Novo exercício"><button style="flex:none" onclick="addf('${L}')">Adicionar</button></div>`:''}</div>`}
 
-async function ren(id,L){const e=plano.find(x=>x.id==id),n=prompt('Novo nome do exercício',e.nome)?.trim();if(!n||n==e.nome)return
-if((await sb.from('exercicios').update({nome:n}).eq('id',id)).error)return alert('Já existe um exercício com esse nome neste treino.');e.nome=n;fichas(L)}
+async function ren(id,L){const e=plano.find(x=>x.id==id),n=(await pede('Novo nome do exercício',e.nome))?.trim();if(!n||n==e.nome)return
+if((await sb.from('exercicios').update({nome:n}).eq('id',id)).error)return aviso('Já existe um exercício com esse nome neste treino.');e.nome=n;fichas(L)}
 
-async function rmf(id,L){const e=plano.find(x=>x.id==id);if(!confirm('Remover '+e.nome+' deste treino?'))return
-if((await sb.from('exercicios').delete().eq('id',id)).error)return alert(NET);plano=plano.filter(x=>x!=e);fichas(L)}
+async function rmf(id,L){const e=plano.find(x=>x.id==id);if(!await ask('Remover '+e.nome+' deste treino?'))return
+if((await sb.from('exercicios').delete().eq('id',id)).error)return aviso(NET);plano=plano.filter(x=>x!=e);fichas(L)}
 
 async function addf(L){const nome=v('nf');if(!nome)return
 const{data:e,error}=await sb.from('exercicios').insert({nivel:pf.nivel,ficha:L,ordem:Math.max(-1,...plano.filter(x=>x.nivel==pf.nivel&&x.ficha==L).map(x=>x.ordem))+1,nome,series:3}).select().single()
-if(error)return alert('Esse exercício já está neste treino.');plano.push(e);fichas(L)}
+if(error)return aviso('Esse exercício já está neste treino.');plano.push(e);fichas(L)}
 
 async function ordem(L,id,d){const ex=plano.filter(e=>e.nivel==pf.nivel&&e.ficha==L).sort((a,b)=>a.ordem-b.ordem),i=ex.findIndex(e=>e.id==id);[ex[i],ex[i+d]]=[ex[i+d],ex[i]]
 const ch=ex.filter((e,o)=>e.ordem!=o&&(e.ordem=o,1)),r=await Promise.all(ch.map(e=>sb.from('exercicios').update({ordem:e.ordem}).eq('id',e.id)))
-if(r.some(x=>x.error))alert(NET);fichas(L)}
+if(r.some(x=>x.error))aviso(NET);fichas(L)}
 
 async function mover(d){const r=P[pf.nivel][1],nx=r[(pf.pos+d)%r.length]
-if(!confirm(d>0?`Pular o treino ${F}? Ele não conta na ofensiva, e o próximo vira o ${nx}.`:`Voltar para o treino ${nx}?`))return
-pf.pos+=d;fora();if((await sb.from('perfis').update({pos:pf.pos}).eq('id',me.id)).error){pf.pos-=d;alert(NET)}home()}
+if(!await ask(d>0?`Pular o treino ${F}? Ele não conta na ofensiva, e o próximo vira o ${nx}.`:`Voltar para o treino ${nx}?`))return
+pf.pos+=d;fora();if((await sb.from('perfis').update({pos:pf.pos}).eq('id',me.id)).error){pf.pos-=d;aviso(NET)}home()}
 
 const tmp=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 const nav=t=>`<nav class="tab"><button class="${t?'':'sel'}" onclick="home()"><i class="ph ph-barbell"></i>Academia</button><button class="${t==1?'sel':''}" onclick="corridas()"><i class="ph ph-sneaker-move"></i>Corridas</button><button class="${t==2?'sel':''}" onclick="ativ()"><i class="ph ph-soccer-ball"></i>Atividades</button><button class="${t==3?'sel':''}" onclick="hist()"><i class="ph ph-clock-counter-clockwise"></i>Histórico</button></nav>`
@@ -259,7 +270,7 @@ app.innerHTML=`<h1>Atividades</h1>
 ${a.map(x=>`<div class="ps cr"><b>${esc(x.atividade)}</b><span class="mu">${x.data.split('-').reverse().join('/')}</span></div>`).join('')}
 ${nav(2)}`}
 
-async function sati(b){const atividade=v('an'),data=v('ad')||hoje();if(!atividade)return alert('Escreva qual atividade você fez.')
+async function sati(b){const atividade=v('an'),data=v('ad')||hoje();if(!atividade)return aviso('Escreva qual atividade você fez.')
 b.disabled=true;await sb.from('treinos').insert({data,ficha:'X',atividade});ativ()}
 
 let HT=[],HM,TR=[],PE=[],CGS=[]
@@ -269,7 +280,7 @@ ${CG.dados.map((e,i)=>{const t=/prancha/i.test(e.n);return`<div class="ex"><head
 <button class="pri" onclick="scg(this)">Salvar alterações</button>`}
 
 async function scg(b){b.disabled=true
-if((await sb.from('cargas').update({dados:CG.dados}).eq('id',CG.id)).error){b.disabled=false;return alert(NET)}
+if((await sb.from('cargas').update({dados:CG.dados}).eq('id',CG.id)).error){b.disabled=false;return aviso(NET)}
 if(CG.id==Math.max(...CGS.map(z=>z.id)))await sb.from('ultimo').upsert(CG.dados.filter(x=>x.s.some(s=>s.r||s.p)).map(x=>({user_id:me.id,nome:x.n,series:x.s})))
 hist()}
 const MS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
@@ -290,24 +301,24 @@ return`<div class="hi"><i class="ph ph-${x.ficha=='R'?'sneaker-move':x.ficha=='X
 
 async function mdata(id,data){if(!data)return;await sb.from('treinos').update({data}).eq('id',id);await sb.from('corridas').update({data}).eq('treino_id',id);hist()}
 
-async function apagar(id){const x=HT.find(t=>t.id==id);if(!confirm('RX'.includes(x.ficha)?'Apagar este registro?':'Apagar este treino? Se ele for o último que você fez, a sequência volta para ele.'))return
+async function apagar(id){const x=HT.find(t=>t.id==id);if(!await ask('RX'.includes(x.ficha)?'Apagar este registro?':'Apagar este treino? Se ele for o último que você fez, a sequência volta para ele.'))return
 await sb.from('corridas').delete().eq('treino_id',id);await sb.from('treinos').delete().eq('id',id)
 if(!'RX'.includes(x.ficha)&&x.nivel==pf.nivel&&pf.pos>0){pf.pos--;pf.feitos=Math.max(0,pf.feitos-1);await sb.from('perfis').update({pos:pf.pos,feitos:pf.feitos}).eq('id',me.id)}
 hist()}
 
 async function scor(b){const km=parseFloat(v('ck').replace(',','.')),seg=(+v('cm')||0)*60+(+v('cs')||0),data=v('cd')||hoje()
-if(!(km>0)||!(seg>0))return alert('Coloque a distância e o tempo da corrida.')
+if(!(km>0)||!(seg>0))return aviso('Coloque a distância e o tempo da corrida.')
 b.disabled=true;const{data:tr}=await sb.from('treinos').insert({data,ficha:'R'}).select().single();await sb.from('corridas').insert({data,km,seg,treino_id:tr.id});corridas()}
 
 function pesos(){app.innerHTML=`<div class="top"><button class="sai" onclick="home()"><i class="ph ph-arrow-left"></i>Voltar</button></div><h1 class="tt">Peso</h1>
 <div class="ex"><input id="pk" inputmode="decimal" placeholder="Peso de hoje (kg)"><button class="pri" onclick="spes(this)">Salvar peso</button></div>
 ${PS.map((p,i)=>{const d=PS[i+1]?p.peso-PS[i+1].peso:null;return`<div class="ps"><span class="mu">${p.data.split('-').reverse().join('/')}</span><b>${kg(p.peso)} kg</b><span class="mu">${d==null?'':(d>0?'+':'')+kg(d)+' kg'}</span></div>`}).join('')}`}
 
-async function spes(b){const n=parseFloat(v('pk').replace(',','.'));if(!(n>0))return alert('Digite o peso, por exemplo 80,5')
+async function spes(b){const n=parseFloat(v('pk').replace(',','.'));if(!(n>0))return aviso('Digite o peso, por exemplo 80,5')
 b.disabled=true;await sb.from('pesos').upsert({user_id:me.id,data:hoje(),peso:n},{onConflict:'user_id,data'})
 ;({data:PS}=await sb.from('pesos').select('*').order('data',{ascending:false}));pesos()}
 
-async function nivel(){if(!confirm('Passar para '+P[pf.nivel+1][0]+'?'))return
+async function nivel(){if(!await ask('Passar para '+P[pf.nivel+1][0]+'?'))return
 Object.assign(pf,{nivel:pf.nivel+1,pos:0,feitos:0});await sb.from('perfis').update({nivel:pf.nivel,pos:0,feitos:0}).eq('id',me.id);home()}
 
 async function sair(){fora();await sb.auth.signOut();login()}
@@ -317,7 +328,7 @@ const{data:u}=await sb.from('ultimo').select('*').in('nome',ex.map(e=>e.nome)),U
 k=0;window.S=S=ex.map(e=>({e,s:[...Array(e.series)].map((_,i)=>({...(U[e.nome]?.[i]||U[e.nome]?.at(-1)||{r:'',p:''})}))}));tela()}
 
 function tela(){FIM=0;sv();const x=S[k],t=x&&/prancha/i.test(x.e.nome),u=k>=S.length-1,vd=x&&VD[x.e.nivel]?.[x.e.nome]
-app.innerHTML=`<div class="top"><button class="sai" onclick="confirm('Sair sem salvar o treino?')&&(fora(),home())"><i class="ph ph-arrow-left"></i>Sair</button><button class="sai" onclick="visao()"><i class="ph ph-list-numbers"></i>Ordem</button></div>
+app.innerHTML=`<div class="top"><button class="sai" onclick="saiTr()"><i class="ph ph-arrow-left"></i>Sair</button><button class="sai" onclick="visao()"><i class="ph ph-list-numbers"></i>Ordem</button></div>
 <h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
 ${x?`<div class="bar" style="margin-top:22px;grid-template-columns:repeat(${S.length},1fr)">${S.map((_,j)=>`<i class="${j<=k?'ok':''}"></i>`).join('')}</div>
 <div class="ex in"><header><h1>${esc(x.e.nome)}</h1><button class="x" onclick="tirar()" aria-label="Remover exercício"><i class="ph ph-trash"></i></button></header>${vd?`<button class="vb" onclick="vid()"><i class="ph ph-${x.v?'x':'play-circle'}"></i>${x.v?'Fechar vídeo':'Ver como faz'}</button>${x.v?`<div class="vi"><iframe src="https://www.youtube-nocookie.com/embed/${vd}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:''}`:''}
@@ -345,12 +356,12 @@ async function serie(d){const x=S[k];if(d<0&&x.s.length<2)return
 d>0?x.s.push({...x.s.at(-1)}):x.s.pop();x.e.series=x.s.length
 await sb.from('exercicios').update({series:x.e.series}).eq('id',x.e.id);tela()}
 
-async function tirar(){if(!confirm('Remover '+S[k].e.nome+' deste treino?'))return
+async function tirar(){if(!await ask('Remover '+S[k].e.nome+' deste treino?'))return
 await sb.from('exercicios').delete().eq('id',S[k].e.id);plano=plano.filter(e=>e!=S[k].e);S.splice(k,1);k=Math.max(0,Math.min(k,S.length-1));tela()}
 
-async function novo(vv){const nome=prompt('Nome do exercício')?.trim();if(!nome)return
+async function novo(vv){const nome=(await pede('Nome do exercício'))?.trim();if(!nome)return
 const{data:e,error}=await sb.from('exercicios').insert({nivel:pf.nivel,ficha:F,ordem:Math.max(-1,...S.map(x=>x.e.ordem))+1,nome,series:3}).select().single()
-if(error)return alert('Esse exercício já está neste treino.')
+if(error)return aviso('Esse exercício já está neste treino.')
 plano.push(e);S.push({e,s:[0,1,2].map(()=>({r:'',p:''}))});vv?visao():tela()}
 
 function visao(){sv();app.innerHTML=`<div class="top"><button class="sai" onclick="tela()"><i class="ph ph-arrow-left"></i>Voltar ao treino</button><button class="sai" onclick="novo(1)"><i class="ph ph-plus"></i>Exercício</button></div><h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
@@ -360,21 +371,21 @@ function ir(i){k=i;tela()}
 
 async function mv(i,d){const c=S[k];[S[i],S[i+d]]=[S[i+d],S[i]];k=S.indexOf(c)
 const ch=S.map(x=>x.e).filter((e,o)=>e.ordem!=o&&(e.ordem=o,1));visao()
-if((await Promise.all(ch.map(e=>sb.from('exercicios').update({ordem:e.ordem}).eq('id',e.id)))).some(x=>x.error))alert(NET)}
+if((await Promise.all(ch.map(e=>sb.from('exercicios').update({ordem:e.ordem}).eq('id',e.id)))).some(x=>x.error))aviso(NET)}
 
-async function feito(){if(!confirm('Marcar o treino '+F+' como feito, sem preencher as séries?'))return
-if((await sb.from('treinos').insert({data:hoje(),nivel:pf.nivel,ficha:F})).error)return alert(NET);fora();avanca()}
+async function feito(){if(!await ask('Marcar o treino '+F+' como feito, sem preencher as séries?'))return
+if((await sb.from('treinos').insert({data:hoje(),nivel:pf.nivel,ficha:F})).error)return aviso(NET);fora();avanca()}
 
 async function avanca(){pf.pos++;pf.feitos++;if(pf.nivel<3&&pf.feitos>=LIM[pf.nivel])Object.assign(pf,{nivel:pf.nivel+1,pos:0,feitos:0})
 const{error}=await sb.from('perfis').update({nivel:pf.nivel,pos:pf.pos,feitos:pf.feitos}).eq('id',me.id)
-if(error)alert('O treino foi salvo, mas a sequência não atualizou. Feche e abra o app com internet.');home()}
+if(error)aviso('O treino foi salvo, mas a sequência não atualizou. Feche e abra o app com internet.');home()}
 
 async function concluir(b){b.disabled=true
 let tr;const ok=!(await sb.from('ultimo').upsert(S.filter(x=>x.s.some(s=>s.r||s.p)).map(x=>({user_id:me.id,nome:x.e.nome,series:x.s})))).error&&(tr=(await sb.from('treinos').insert({data:hoje(),nivel:pf.nivel,ficha:F}).select().single()).data)&&!(await sb.from('cargas').insert({treino_id:tr.id,dados:S.map(x=>({n:x.e.nome,s:x.s}))})).error
-if(!ok){if(tr)await sb.from('treinos').delete().eq('id',tr.id);b.disabled=false;return alert(NET)}
+if(!ok){if(tr)await sb.from('treinos').delete().eq('id',tr.id);b.disabled=false;return aviso(NET)}
 fora();avanca()}
 
-Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,pular,descanso,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela})
+Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,pular,descanso,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela,saiTr})
 const{data:{session}}=await sb.auth.getSession();session?carregar(session.user):login()
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
 </script>
