@@ -71,6 +71,11 @@ input:focus{border-color:var(--ac);outline:0}
 .mb .lin{margin-top:18px}
 .mb .ok{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
 @keyframes fd{from{opacity:0}}
+.gr{width:100%;display:block;overflow:visible}
+.gr polyline{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.gr circle{fill:var(--bg);stroke:var(--ac);stroke-width:2.5}
+.gr text{fill:var(--mu);font-size:12px}
+.li .hn i{font-size:15px}
 .li2{display:flex;justify-content:space-between;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--ln)}
 .hi{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .hi:first-child{border:0;padding-top:0}
@@ -118,12 +123,6 @@ input[type=date]{min-height:44px}
 .ps span:last-child{text-align:right}
 .ex header h1{font-size:26px}
 .ex header .x{font-size:22px}
-.dsc{min-height:80dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.dsc>.mu{font-size:18px}
-.rg{--p:100;width:250px;height:250px;margin:22px 0 30px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--sf2) 0);display:grid;place-items:center}
-.rg b{width:222px;height:222px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 72px 'Barlow Condensed',sans-serif}
-.dsc h1{margin-top:4px}
-.dsc .pri{max-width:320px;margin-top:28px}
 .x{background:none;border:0;color:var(--mu);padding:4px;font-size:20px;flex:none}
 .fim{display:flex;justify-content:space-between;margin-top:28px}
 .fim button{background:none;border:0;color:var(--mu);padding:8px 0}
@@ -190,8 +189,8 @@ async function saiTr(){if(await ask('Sair sem salvar o treino?')){fora();home()}
 const kg=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})
 
 function login(){app.innerHTML=`<h1>Apk Gym</h1><p class="mu">Entre na sua conta ou crie uma nova.</p>
-<form style="display:grid;gap:10px;margin-top:24px" onsubmit="event.preventDefault();entrar(0,this.querySelector('.pri'))"><input id="nm" autocomplete="name" placeholder="Seu nome (só para criar conta)"><input id="em" name="email" type="email" autocomplete="username" placeholder="Email" autocapitalize="none"><input id="se" name="password" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 letras)">
-<button class="pri">Entrar</button><button type="button" onclick="entrar(1,this)">Criar conta</button></form>`}
+<form style="display:grid;gap:10px;margin-top:24px" onsubmit="event.preventDefault();entrar(0,this.querySelector('.pri'))"><input id="nm" hidden autocomplete="name" placeholder="Seu nome (só para criar conta)"><input id="em" name="email" type="email" autocomplete="username" placeholder="Email" autocapitalize="none"><input id="se" name="password" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 letras)">
+<button class="pri">Entrar</button><button type="button" hidden onclick="entrar(1,this)">Criar conta</button></form>`}
 
 async function entrar(novo,b){const email=v('em'),password=v('se')
 if(!email||!password||novo&&!v('nm'))return aviso(novo?'Preencha nome, email e senha para criar a conta.':'Preencha o email e a senha.')
@@ -209,10 +208,10 @@ let{data:e}=await sb.from('exercicios').select('*')
 if(!e.length){await sb.from('exercicios').insert(semente());({data:e}=await sb.from('exercicios').select('*'))}
 plano=e
 const t=JSON.parse(localStorage.tr||'null'),r=P[pf.nivel][1];F=r[pf.pos%r.length]
-if(t&&t.u==me.id&&t.n==pf.nivel&&t.F==F&&t.S.length){window.S=S=t.S;S.forEach(x=>x.e=plano.find(e=>e.id==x.e.id)||x.e);k=t.k;return t.fim>Date.now()?descanso(t.fim):t.fim?pular():tela()}
+if(t&&t.u==me.id&&t.n==pf.nivel&&t.F==F&&t.S.length){window.S=S=t.S;S.forEach(x=>x.e=plano.find(e=>e.id==x.e.id)||x.e);k=t.k;return tela()}
 home()}
 
-async function home(){parar();const[ni,r,f]=P[pf.nivel];F=r[pf.pos%r.length]
+async function home(){const[ni,r,f]=P[pf.nivel];F=r[pf.pos%r.length]
 const[{data:pe},{data:tr},{data:ps}]=await Promise.all([sb.from('perfis').select('id,nome'),sb.from('treinos').select('user_id,data').order('data',{ascending:false}),sb.from('pesos').select('*').order('data',{ascending:false})])
 pe.sort((a,b)=>(b.id==me.id)-(a.id==me.id));PS=ps;TR=tr;PE=pe;const h=hoje(),s0=seg(h),ul=ps[0],dd=ul?Math.round((Date.parse(h)-Date.parse(ul.data))/864e5):99,vz=dd>=30
 const of=pe.map((p,k)=>{const d=new Set(tr.filter(t=>t.user_id==p.id).map(t=>t.data))
@@ -232,8 +231,17 @@ const ex=plano.filter(e=>e.nivel==pf.nivel&&e.ficha==L).sort((a,b)=>a.ordem-b.or
 app.innerHTML=`<div class="top"><button class="sai" onclick="home()"><i class="ph ph-arrow-left"></i>Voltar</button></div><h1 class="tt">Treinos</h1><p class="mu">${ni}</p>
 <div class="tabs">${[...r].map(l=>`<button class="${l==L?'sel':''}" onclick="fichas('${l}')">${l}</button>`).join('')}</div>
 <div class="ex"><header><h1>${f[L][0]}</h1><span class="hd">${L==F?'<span class="tag">Próximo</span>':''}<button class="lk" onclick="edm('${L}')">${EM?'Pronto':'Editar'}</button></span></header>
-${ex.map((e,i)=>EM?`<div class="li e"><span class="mu">${i+1}</span><button class="hn" onclick="ren(${e.id},'${L}')">${esc(e.nome)}<i class="ph ph-pencil-simple"></i></button><button class="x" onclick="ordem('${L}',${e.id},-1)" ${i?'':'disabled'} aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button class="x" onclick="ordem('${L}',${e.id},1)" ${i<ex.length-1?'':'disabled'} aria-label="Descer"><i class="ph ph-arrow-down"></i></button><button class="x" onclick="rmf(${e.id},'${L}')" aria-label="Remover"><i class="ph ph-trash"></i></button></div>`:`<div class="li"><span class="mu">${i+1}</span><span>${esc(e.nome)}</span><span class="mu">${e.series} séries</span></div>`).join('')}
+${ex.map((e,i)=>EM?`<div class="li e"><span class="mu">${i+1}</span><button class="hn" onclick="ren(${e.id},'${L}')">${esc(e.nome)}<i class="ph ph-pencil-simple"></i></button><button class="x" onclick="ordem('${L}',${e.id},-1)" ${i?'':'disabled'} aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button class="x" onclick="ordem('${L}',${e.id},1)" ${i<ex.length-1?'':'disabled'} aria-label="Descer"><i class="ph ph-arrow-down"></i></button><button class="x" onclick="rmf(${e.id},'${L}')" aria-label="Remover"><i class="ph ph-trash"></i></button></div>`:`<div class="li"><span class="mu">${i+1}</span><button class="hn" onclick="evol(${e.id},'${L}')">${esc(e.nome)}<i class="ph ph-chart-line-up"></i></button><span class="mu">${e.series} séries</span></div>`).join('')}
 ${EM?`<div class="lin"><input id="nf" placeholder="Novo exercício"><button style="flex:none" onclick="addf('${L}')">Adicionar</button></div>`:''}</div>`}
+
+async function evol(id,L){const nome=plano.find(x=>x.id==id).nome,[{data:g},{data:t}]=await Promise.all([sb.from('cargas').select('treino_id,dados'),sb.from('treinos').select('id,data').eq('user_id',me.id)])
+const D=Object.fromEntries(t.map(x=>[x.id,x.data])),num=v=>parseFloat(String(v).replace(',','.'))||0
+const A=g.map(c=>({d:D[c.treino_id],e:c.dados.find(x=>x.n==nome)})).filter(x=>x.d&&x.e?.s.some(s=>num(s.p))).map(x=>({d:x.d,s:x.e.s,m:Math.max(...x.e.s.map(s=>num(s.p)))})).sort((a,b)=>a.d<b.d?-1:1)
+const mx=Math.max(...A.map(x=>x.m)),mn=Math.min(...A.map(x=>x.m)),W=300,H=120,pt=A.map((x,i)=>[A.length>1?i/(A.length-1)*W:W/2,H-(x.m-mn)/(mx-mn||1)*H+10]),br=d=>d.split('-').reverse().slice(0,2).join('/')
+app.innerHTML=`<div class="top"><button class="sai" onclick="fichas('${L}')"><i class="ph ph-arrow-left"></i>Voltar</button></div><h1 class="tt">${esc(nome)}</h1><p class="mu">Evolução da carga</p>
+${A.length?`<div class="sts"><div class="ex"><small>Maior carga</small><b>${kg(mx)}</b> <span class="mu">kg</span></div><div class="ex"><small>Última</small><b>${kg(A.at(-1).m)}</b> <span class="mu">kg</span></div></div>
+<div class="ex"><svg class="gr" viewBox="-8 0 316 150"><polyline points="${pt.map(p=>p.join(',')).join(' ')}"/>${pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('')}<text x="0" y="148">${br(A[0].d)}</text><text x="300" y="148" text-anchor="end">${br(A.at(-1).d)}</text></svg></div>
+${A.slice().reverse().map(x=>`<div class="ps cr"><div><b>${kg(x.m)} kg</b><small class="mu">${x.s.filter(s=>s.r||s.p).map(s=>`${s.r||'-'} × ${s.p||'-'}`).join(', ')}</small></div><span class="mu">${x.d.split('-').reverse().join('/')}</span></div>`).join('')}`:'<p class="mu" style="margin-top:20px">Ainda não tem carga registrada nesse exercício. Ela aparece a partir dos próximos treinos concluídos.</p>'}`}
 
 async function ren(id,L){const e=plano.find(x=>x.id==id),n=(await pede('Novo nome do exercício',e.nome))?.trim();if(!n||n==e.nome)return
 if((await sb.from('exercicios').update({nome:n}).eq('id',id)).error)return aviso('Já existe um exercício com esse nome neste treino.');e.nome=n;fichas(L)}
@@ -256,7 +264,7 @@ pf.pos+=d;fora();if((await sb.from('perfis').update({pos:pf.pos}).eq('id',me.id)
 const tmp=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 const nav=t=>`<nav class="tab"><button class="${t?'':'sel'}" onclick="home()"><i class="ph ph-barbell"></i>Academia</button><button class="${t==1?'sel':''}" onclick="corridas()"><i class="ph ph-sneaker-move"></i>Corridas</button><button class="${t==2?'sel':''}" onclick="ativ()"><i class="ph ph-soccer-ball"></i>Atividades</button><button class="${t==3?'sel':''}" onclick="hist()"><i class="ph ph-clock-counter-clockwise"></i>Histórico</button></nav>`
 
-async function corridas(){parar();const{data:c}=await sb.from('corridas').select('*').order('data',{ascending:false}).order('id',{ascending:false})
+async function corridas(){const{data:c}=await sb.from('corridas').select('*').order('data',{ascending:false}).order('id',{ascending:false})
 const pc=x=>x.seg/x.km,h=hoje()
 app.innerHTML=`<h1>Corridas</h1>
 ${c.length?`<div class="sts"><div class="ex"><small>Melhor pace</small><b>${tmp(Math.min(...c.map(pc)))}</b> <span class="mu">/km</span></div><div class="ex"><small>Mais longa</small><b>${kg(Math.max(...c.map(x=>x.km)))}</b> <span class="mu">km</span></div></div>`:''}
@@ -264,7 +272,7 @@ ${c.length?`<div class="sts"><div class="ex"><small>Melhor pace</small><b>${tmp(
 ${c.map((x,i)=>{const a=c[i+1],d=a?Math.round(pc(x)-pc(a)):0;return`<div class="ps cr"><div><b>${kg(x.km)} km</b><small class="mu">${x.data.split('-').reverse().join('/')}, ${tmp(x.seg)}</small></div><div class="r"><b>${tmp(pc(x))} /km</b>${d?`<small class="${d<0?'bom':'mau'}">${d<0?'-':'+'}${tmp(Math.abs(d))} no pace</small>`:''}</div></div>`}).join('')}
 ${nav(1)}`}
 
-async function ativ(){parar();const{data:a}=await sb.from('treinos').select('id,data,atividade').eq('user_id',me.id).eq('ficha','X').order('data',{ascending:false}),h=hoje()
+async function ativ(){const{data:a}=await sb.from('treinos').select('id,data,atividade').eq('user_id',me.id).eq('ficha','X').order('data',{ascending:false}),h=hoje()
 app.innerHTML=`<h1>Atividades</h1>
 <div class="ex" style="margin-top:16px"><div class="fm"><label>Atividade<input id="an" list="al" placeholder="Futebol"></label><label>Data<input id="ad" type="date" value="${h}" max="${h}"></label></div><datalist id="al">${[...new Set(['Futebol',...a.map(x=>x.atividade)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button class="pri" onclick="sati(this)">Salvar atividade</button></div>
 ${a.map(x=>`<div class="ps cr"><b>${esc(x.atividade)}</b><span class="mu">${x.data.split('-').reverse().join('/')}</span></div>`).join('')}
@@ -294,7 +302,7 @@ app.innerHTML=`<div class="top"><button class="sai" onclick="home()"><i class="p
 ${PE.map(u=>{const d=new Set(TR.filter(t=>t.user_id==u.id&&t.data.startsWith(p)).map(t=>t.data)),n=d.size
 return`<div class="ex"><header>${esc(u.nome)}<span class="st ${n?'':'zero'}"><i class="ph-fill ph-flame"></i>${n} ${n==1?'dia':'dias'}</span></header><div class="cal">${'STQQSSD'.split('').map(l=>`<b>${l}</b>`).join('')}${'<span></span>'.repeat(bl)}${[...Array(nd).keys()].map(i=>{const dt=p+'-'+String(i+1).padStart(2,'0');return`<span class="dot ${d.has(dt)?'on':''} ${dt==h?'hj':''}">${i+1}</span>`}).join('')}</div></div>`}).join('')}`
 app.querySelector('.mss .sel')?.scrollIntoView({inline:'center',block:'nearest'})}
-async function hist(){parar();let[{data:t},{data:c},{data:g}]=await Promise.all([sb.from('treinos').select('*').eq('user_id',me.id).order('data',{ascending:false}).order('id',{ascending:false}),sb.from('corridas').select('*'),sb.from('cargas').select('id,treino_id')])
+async function hist(){let[{data:t},{data:c},{data:g}]=await Promise.all([sb.from('treinos').select('*').eq('user_id',me.id).order('data',{ascending:false}).order('id',{ascending:false}),sb.from('corridas').select('*'),sb.from('cargas').select('id,treino_id')])
 HM=HM||hoje().slice(0,7);t=t.filter(x=>x.data.startsWith(HM));HT=t;CGS=g;const C=Object.fromEntries(c.filter(x=>x.treino_id).map(x=>[x.treino_id,x])),h=hoje()
 app.innerHTML=`<h1>Histórico</h1><div class="mes"><button onclick="hmes(-1)" aria-label="Mês anterior"><i class="ph ph-caret-left"></i></button><b>${MS[+HM.slice(5)-1]} ${HM.slice(0,4)}</b><button onclick="hmes(1)" aria-label="Próximo mês" ${HM>=h.slice(0,7)?'disabled':''}><i class="ph ph-caret-right"></i></button></div><div class="ex">${t.map(x=>{const r=C[x.id],nm=x.ficha=='R'?(r?`Corrida ${kg(r.km)} km, ${tmp(r.seg)}`:'Corrida'):x.ficha=='X'?esc(x.atividade):P[x.nivel]?.[2][x.ficha]?.[0]||'Treino '+x.ficha
 return`<div class="hi"><i class="ph ph-${x.ficha=='R'?'sneaker-move':x.ficha=='X'?'soccer-ball':'barbell'}"></i>${g.some(z=>z.treino_id==x.id)?`<button class="hn" onclick="carga(${x.id})">${nm}<i class="ph ph-pencil-simple"></i></button>`:`<span>${nm}</span>`}<input type="date" value="${x.data}" max="${h}" onchange="mdata(${x.id},this.value)"><button class="x" onclick="apagar(${x.id})" aria-label="Apagar"><i class="ph ph-trash"></i></button></div>`}).join('')||'<p class="mu">Nada lançado ainda.</p>'}</div>${nav(3)}`}
@@ -327,7 +335,7 @@ async function treino(){const ex=plano.filter(e=>e.nivel==pf.nivel&&e.ficha==F).
 const{data:u}=await sb.from('ultimo').select('*').in('nome',ex.map(e=>e.nome)),U=Object.fromEntries(u.map(x=>[x.nome,x.series]))
 k=0;window.S=S=ex.map(e=>({e,s:[...Array(e.series)].map((_,i)=>({...(U[e.nome]?.[i]||U[e.nome]?.at(-1)||{r:'',p:''})}))}));tela()}
 
-function tela(){FIM=0;sv();const x=S[k],t=x&&/prancha/i.test(x.e.nome),u=k>=S.length-1,vd=x&&VD[x.e.nivel]?.[x.e.nome]
+function tela(){sv();const x=S[k],t=x&&/prancha/i.test(x.e.nome),u=k>=S.length-1,vd=x&&VD[x.e.nivel]?.[x.e.nome]
 app.innerHTML=`<div class="top"><button class="sai" onclick="saiTr()"><i class="ph ph-arrow-left"></i>Sair</button><button class="sai" onclick="visao()"><i class="ph ph-list-numbers"></i>Ordem</button></div>
 <h1 class="tt">Treino ${F}</h1><p class="mu">${P[pf.nivel][2][F][0]}</p>
 ${x?`<div class="bar" style="margin-top:22px;grid-template-columns:repeat(${S.length},1fr)">${S.map((_,j)=>`<i class="${j<=k?'ok':''}"></i>`).join('')}</div>
@@ -335,22 +343,14 @@ ${x?`<div class="bar" style="margin-top:22px;grid-template-columns:repeat(${S.le
 <div class="row ${t?'r1':''} mu"><span></span>${t?'<span>Tempo (seg)</span>':'<span>Reps</span><span>Peso (kg)</span>'}</div>
 ${x.s.map((s,j)=>`<div class="row ${t?'r1':''}"><span class="mu">Série ${j+1}</span><input inputmode="numeric" value="${esc(s.r)}" oninput="S[${k}].s[${j}].r=this.value;chk()">${t?'':`<input inputmode="decimal" value="${esc(s.p)}" oninput="S[${k}].s[${j}].p=this.value;sv()">`}</div>`).join('')}
 <div class="lin"><button onclick="serie(-1)">Tirar série</button><button onclick="serie(1)">Mais série</button></div></div>`:'<p class="mu" style="margin-top:24px">Nenhum exercício neste treino.</p>'}
-<button class="pri" id="tb" ${x&&!u&&!ok()?'disabled':''} onclick="${u?'concluir(this)':'descanso()'}">${u?'Concluir treino':'Terminei o exercício'}</button>
+<button class="pri" id="tb" ${x&&!u&&!ok()?'disabled':''} onclick="${u?'concluir(this)':'prox()'}">${u?'Concluir treino':'Terminei o exercício'}</button>
 <div class="fim">${k?'<button onclick="ant()">Exercício anterior</button>':'<span></span>'}${x&&!u?'<button onclick="prox()">Pular exercício</button>':''}</div>`}
 
-let tm
-let FIM=0
-const sv=()=>localStorage.tr=JSON.stringify({u:me.id,n:pf.nivel,F,k,S,fim:FIM}),fora=()=>localStorage.removeItem('tr')
+const sv=()=>localStorage.tr=JSON.stringify({u:me.id,n:pf.nivel,F,k,S}),fora=()=>localStorage.removeItem('tr')
 const ok=()=>S[k].s.every(s=>String(s.r).trim()),chk=()=>{tb.disabled=!ok()&&k<S.length-1;sv()}
-const parar=()=>clearInterval(tm)
 function ant(){k--;tela()}
 function prox(){k++;tela()}
 function vid(){S[k].v=!S[k].v;tela()}
-function pular(){parar();k++;tela()}
-function descanso(fim=Date.now()+6e4){FIM=fim;sv()
-app.innerHTML=`<div class="dsc in"><span class="mu">Descanso</span><div class="rg"><b></b></div><p class="mu">Próximo</p><h1>${esc(S[k+1].e.nome)}</h1><button class="pri" onclick="pular()">Pular</button></div>`
-const rg=app.querySelector('.rg'),b=rg.firstChild,tick=()=>{const s=Math.max(0,Math.ceil((fim-Date.now())/1e3));b.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');rg.style.setProperty('--p',(fim-Date.now())/600);if(!s){navigator.vibrate?.(400);pular()}}
-parar();tick();tm=setInterval(tick,250)}
 
 async function serie(d){const x=S[k];if(d<0&&x.s.length<2)return
 d>0?x.s.push({...x.s.at(-1)}):x.s.pop();x.e.series=x.s.length
@@ -385,7 +385,7 @@ let tr;const ok=!(await sb.from('ultimo').upsert(S.filter(x=>x.s.some(s=>s.r||s.
 if(!ok){if(tr)await sb.from('treinos').delete().eq('id',tr.id);b.disabled=false;return aviso(NET)}
 fora();avanca()}
 
-Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,pular,descanso,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela,saiTr})
+Object.assign(window,{entrar,treino,nivel,sair,serie,tirar,novo,concluir,home,ant,chk,pesos,spes,vid,fichas,corridas,scor,prox,feito,ativ,sati,sv,fora,hist,mdata,apagar,hmes,ofens,ordem,mover,ren,rmf,addf,carga,scg,edm,visao,ir,mv,tela,saiTr,evol})
 const{data:{session}}=await sb.auth.getSession();session?carregar(session.user):login()
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
 </script>
